@@ -1,14 +1,22 @@
 [
   {
-    "id": "linked_lists_when_fast_slow",
+    "id": "linked_lists_fast_slow_trigger",
     "category": "linked_lists",
-    "question": "when do I reach for fast and slow pointers in linked list problems?",
+    "question": "when do I reach for fast and slow pointers in a linked list problem?",
     "expected_documents": ["linked_lists.md"],
     "expected_terms": ["fast", "slow", "cycle", "middle"],
-    "notes": "Grounded in the linked list fast/slow pointer pattern."
+    "notes": "Grounded in the linked list fast/slow pointer trigger."
   },
   {
-    "id": "linked_lists_tortoise_cycle",
+    "id": "linked_lists_frustrated_cycle_notice",
+    "category": "linked_lists",
+    "question": "I'm stuck on linked list cycle problems, what am I supposed to notice?",
+    "expected_documents": ["linked_lists.md"],
+    "expected_terms": ["cycle", "fast", "slow", "linked list"],
+    "notes": "Frustrated but answerable linked-list cycle wording."
+  },
+  {
+    "id": "linked_lists_two_speed_loop",
     "category": "linked_lists",
     "question": "why does the two-speed pointer trick help me notice a loop?",
     "expected_documents": ["linked_lists.md"],
@@ -18,25 +26,825 @@
   {
     "id": "linked_lists_middle_without_length",
     "category": "linked_lists",
-    "question": "how can I find the center node without first measuring the whole list?",
+    "question": "how can I find the center node without measuring the whole list first?",
     "expected_documents": ["linked_lists.md"],
     "expected_terms": ["middle", "fast", "slow"],
     "notes": "Should retrieve the middle-of-linked-list use case."
   },
   {
-    "id": "linked_lists_palindrome_halves",
+    "id": "linked_lists_compare_two_halves",
     "category": "linked_lists",
-    "question": "what pattern helps split a list so I can compare the two halves?",
+    "question": "what pattern helps split a list so I can compare the front and back halves?",
     "expected_documents": ["linked_lists.md"],
     "expected_terms": ["compare two halves", "palindrome", "fast", "slow"],
-    "notes": "Should retrieve the linked list palindrome trigger."
+    "notes": "Should retrieve the palindrome linked list trigger."
   },
   {
-    "id": "basic_graphs_bfs_vs_dfs_reachable",
+    "id": "linked_lists_fast_next_bug",
+    "category": "linked_lists",
+    "question": "how do I avoid crashing when the runner pointer moves two nodes at a time?",
+    "expected_documents": ["linked_lists.md"],
+    "expected_terms": ["fast.next", "moving fast twice", "common mistake"],
+    "notes": "Should retrieve the fast and fast.next guard."
+  },
+  {
+    "id": "linked_lists_cycle_vs_graph_cycle",
+    "category": "linked_lists",
+    "question": "if the word cycle appears, how do I tell whether this is about a linked list runner or a graph?",
+    "expected_documents": ["linked_lists.md", "basic-graphs.md"],
+    "expected_terms": ["cycle", "fast", "slow", "directed"],
+    "notes": "Fair ambiguous label: linked-list cycles and graph cycles both exist in notes."
+  },
+  {
+    "id": "linked_lists_fast_pointer_reaches_end",
+    "category": "linked_lists",
+    "question": "what does it mean when the fast pointer reaches the end of the list?",
+    "expected_documents": ["linked_lists.md"],
+    "expected_terms": ["fast", "slow", "middle", "fast.next"],
+    "notes": "Should retrieve fast/slow pointer notes."
+  },
+  {
+    "id": "linked_lists_palindrome_trigger",
+    "category": "linked_lists",
+    "question": "what should trigger the linked list palindrome approach?",
+    "expected_documents": ["linked_lists.md"],
+    "expected_terms": ["Palindrome Linked List", "compare two halves", "fast", "slow"],
+    "notes": "Should retrieve listed example and compare-halves clue."
+  },
+  {
+    "id": "linked_lists_one_pass_midpoint",
+    "category": "linked_lists",
+    "question": "can I get the midpoint of a linked list in one pass?",
+    "expected_documents": ["linked_lists.md"],
+    "expected_terms": ["middle", "fast", "slow"],
+    "notes": "Should retrieve the middle-node use case."
+  },
+  {
+    "id": "linked_lists_runner_mental_model",
+    "category": "linked_lists",
+    "question": "what is the mental model for the runner technique on lists?",
+    "expected_documents": ["linked_lists.md"],
+    "expected_terms": ["fast", "slow", "linked list"],
+    "notes": "Natural phrasing for fast/slow pointers."
+  },
+  {
+    "id": "linked_lists_i_dont_get_fast_slow",
+    "category": "linked_lists",
+    "question": "I don't get why fast and slow pointers work here",
+    "expected_documents": ["linked_lists.md"],
+    "expected_terms": ["fast", "slow", "cycles", "middle"],
+    "notes": "Frustrated but concrete linked-list pointer query."
+  },
+  {
+    "id": "linked_lists_examples_to_remember",
+    "category": "linked_lists",
+    "question": "which linked list problems are examples of the fast and slow pointer pattern?",
+    "expected_documents": ["linked_lists.md"],
+    "expected_terms": ["Linked List Cycle", "Middle of the Linked List", "Palindrome Linked List"],
+    "notes": "Should retrieve example problems from the linked-list note."
+  },
+  {
+    "id": "linked_lists_middle_or_cycle_same_pattern",
+    "category": "linked_lists",
+    "question": "why do middle node and cycle detection use the same pointer setup?",
+    "expected_documents": ["linked_lists.md"],
+    "expected_terms": ["detect cycles", "find the middle", "fast", "slow"],
+    "notes": "Both tasks are explicitly listed under fast/slow pointers."
+  },
+  {
+    "id": "linked_lists_second_half_setup",
+    "category": "linked_lists",
+    "question": "how do I get ready to inspect the second half of a linked list?",
+    "expected_documents": ["linked_lists.md"],
+    "expected_terms": ["middle", "compare two halves", "fast", "slow"],
+    "notes": "Should retrieve middle and compare-halves use cases."
+  },
+  {
+    "id": "linked_lists_pointer_guard_before_loop",
+    "category": "linked_lists",
+    "question": "what guard belongs in the loop before I advance fast twice?",
+    "expected_documents": ["linked_lists.md"],
+    "expected_terms": ["fast", "fast.next", "moving fast twice"],
+    "notes": "Should retrieve the common mistake line."
+  },
+  {
+    "id": "linked_lists_loop_not_array_window",
+    "category": "linked_lists",
+    "question": "this is a linked list with a possible loop, not an array window; what should I use?",
+    "expected_documents": ["linked_lists.md"],
+    "expected_terms": ["fast", "slow", "cycle", "linked list"],
+    "notes": "Contrasts linked-list cycles with unrelated pointer/window language."
+  },
+  {
+    "id": "linked_lists_slow_pointer_role",
+    "category": "linked_lists",
+    "question": "what is the slow pointer doing while the fast pointer races ahead?",
+    "expected_documents": ["linked_lists.md"],
+    "expected_terms": ["fast", "slow", "middle", "cycle"],
+    "notes": "Natural conceptual phrasing for the fast/slow note."
+  },
+  {
+    "id": "linked_lists_when_not_to_count_length",
+    "category": "linked_lists",
+    "question": "when should I avoid counting list length and use two moving pointers instead?",
+    "expected_documents": ["linked_lists.md"],
+    "expected_terms": ["fast", "slow", "middle", "linked list"],
+    "notes": "Answerable from the middle-node fast/slow pattern."
+  },
+  {
+    "id": "linked_lists_pattern_checklist",
+    "category": "linked_lists",
+    "question": "give me the quick checklist for recognizing fast and slow pointer list problems",
+    "expected_documents": ["linked_lists.md"],
+    "expected_terms": ["detect cycles", "find the middle", "compare two halves"],
+    "notes": "Should retrieve all three linked-list fast/slow triggers."
+  },
+  {
+    "id": "arrays_hashing_fast_lookup_trigger",
+    "category": "arrays_hashing",
+    "question": "what question should make me replace repeated searching with a set or map?",
+    "expected_documents": ["arrays-hashing-notes.md"],
+    "expected_terms": ["lookup", "set", "dict", "O(1)"],
+    "notes": "Should retrieve arrays and hashing core idea."
+  },
+  {
+    "id": "arrays_hashing_membership_set",
+    "category": "arrays_hashing",
+    "question": "when should I put the array values into a set?",
+    "expected_documents": ["arrays-hashing-notes.md"],
+    "expected_terms": ["membership", "set", "seen", "O(1)"],
+    "notes": "Should retrieve hash set for O(1) membership."
+  },
+  {
+    "id": "arrays_hashing_frequency_counter",
+    "category": "arrays_hashing",
+    "question": "how do I know the problem wants a frequency map?",
+    "expected_documents": ["arrays-hashing-notes.md"],
+    "expected_terms": ["frequency", "duplicates", "counts", "Counter"],
+    "notes": "Should retrieve hash map / Counter for counts."
+  },
+  {
+    "id": "arrays_hashing_group_equivalent_words",
+    "category": "arrays_hashing",
+    "question": "how do I group words that are equivalent even though their letters are ordered differently?",
+    "expected_documents": ["arrays-hashing-notes.md"],
+    "expected_terms": ["anagrams", "canonical key", "tuple", "count"],
+    "notes": "Should retrieve Group Anagrams."
+  },
+  {
+    "id": "arrays_hashing_anagram_key_choice",
+    "category": "arrays_hashing",
+    "question": "should my anagram key be a sorted string or a character count?",
+    "expected_documents": ["arrays-hashing-notes.md"],
+    "expected_terms": ["sorted string key", "character count key", "anagrams"],
+    "notes": "Both anagram key options are documented."
+  },
+  {
+    "id": "arrays_hashing_tuple_key_reason",
+    "category": "arrays_hashing",
+    "question": "why do I convert the count array into a tuple before using it as a key?",
+    "expected_documents": ["arrays-hashing-notes.md"],
+    "expected_terms": ["tuple", "mutable", "dictionary keys"],
+    "notes": "Should retrieve Python key type detail."
+  },
+  {
+    "id": "arrays_hashing_top_k_bucket",
+    "category": "arrays_hashing",
+    "question": "what should trigger a bucket list instead of a heap for top frequencies?",
+    "expected_documents": ["arrays-hashing-notes.md"],
+    "expected_terms": ["Top K Frequent", "bucket", "frequency", "bounded"],
+    "notes": "Should retrieve bucket list frequency pattern."
+  },
+  {
+    "id": "arrays_hashing_delimiter_unsafe",
+    "category": "arrays_hashing",
+    "question": "why is a separator alone unsafe when encoding a list of strings?",
+    "expected_documents": ["arrays-hashing-notes.md"],
+    "expected_terms": ["delimiter", "length prefix", "decode", "ambiguous"],
+    "notes": "Should retrieve Encode and Decode Strings."
+  },
+  {
+    "id": "arrays_hashing_multi_digit_length",
+    "category": "arrays_hashing",
+    "question": "what edge case breaks decode if I only read one digit for the string length?",
+    "expected_documents": ["arrays-hashing-notes.md"],
+    "expected_terms": ["length", "multiple digits", "decode"],
+    "notes": "Should retrieve the length-prefix decoding bug."
+  },
+  {
+    "id": "arrays_hashing_product_except_self",
+    "category": "arrays_hashing",
+    "question": "what is the mental model for product except self without division?",
+    "expected_documents": ["arrays-hashing-notes.md"],
+    "expected_terms": ["prefix", "suffix", "Product of Array Except Self"],
+    "notes": "Should retrieve prefix/suffix products."
+  },
+  {
+    "id": "arrays_hashing_output_as_workspace",
+    "category": "arrays_hashing",
+    "question": "when can the output array double as temporary storage?",
+    "expected_documents": ["arrays-hashing-notes.md"],
+    "expected_terms": ["output array", "prefix", "suffix", "intermediate state"],
+    "notes": "Should retrieve Product of Array Except Self space idea."
+  },
+  {
+    "id": "arrays_hashing_sudoku_seen_sets",
+    "category": "arrays_hashing",
+    "question": "how do I validate sudoku without rescanning rows, columns, and boxes?",
+    "expected_documents": ["arrays-hashing-notes.md"],
+    "expected_terms": ["Valid Sudoku", "seen", "row", "column", "box"],
+    "notes": "Should retrieve one-pass validation with seen sets."
+  },
+  {
+    "id": "arrays_hashing_sudoku_box_math",
+    "category": "arrays_hashing",
+    "question": "what does r divided by 3 and c divided by 3 tell me in sudoku?",
+    "expected_documents": ["arrays-hashing-notes.md"],
+    "expected_terms": ["r // 3", "c // 3", "box"],
+    "notes": "Should retrieve Sudoku box indexing."
+  },
+  {
+    "id": "arrays_hashing_sequence_starts",
+    "category": "arrays_hashing",
+    "question": "how do I avoid recounting from the middle of a consecutive number run?",
+    "expected_documents": ["arrays-hashing-notes.md"],
+    "expected_terms": ["predecessor", "sequence", "nums_set", "beginning"],
+    "notes": "Should retrieve Longest Consecutive Sequence."
+  },
+  {
+    "id": "arrays_hashing_sorting_vs_lookup",
+    "category": "arrays_hashing",
+    "question": "if I'm tempted to sort, when would hashing be the better lookup move?",
+    "expected_documents": ["arrays-hashing-notes.md"],
+    "expected_terms": ["search", "lookup", "O(n^2)", "O(n)"],
+    "notes": "Fair comparison with sorting phrasing, but answer is hashing lookup."
+  },
+  {
+    "id": "arrays_hashing_key_design_matters",
+    "category": "arrays_hashing",
+    "question": "why is designing the key basically the whole solution for grouping problems?",
+    "expected_documents": ["arrays-hashing-notes.md"],
+    "expected_terms": ["key design", "equivalent", "constrained", "anagrams"],
+    "notes": "Should retrieve key-design guidance."
+  },
+  {
+    "id": "arrays_hashing_ord_trick",
+    "category": "arrays_hashing",
+    "question": "how do I map lowercase letters into array indexes for counts?",
+    "expected_documents": ["arrays-hashing-notes.md"],
+    "expected_terms": ["ord(c) - ord(\"a\")", "index", "0", "25"],
+    "notes": "Should retrieve the ord trick."
+  },
+  {
+    "id": "arrays_hashing_items_iteration",
+    "category": "arrays_hashing",
+    "question": "what Python detail do I need when I want both keys and values from a dictionary?",
+    "expected_documents": ["arrays-hashing-notes.md"],
+    "expected_terms": [".items()", "key/value", "Dictionary"],
+    "notes": "Should retrieve Python object-type reminders."
+  },
+  {
+    "id": "arrays_hashing_frustrated_counts",
+    "category": "arrays_hashing",
+    "question": "I keep missing array problems that are just counts, what should I look for?",
+    "expected_documents": ["arrays-hashing-notes.md"],
+    "expected_terms": ["frequency", "duplicates", "counts", "hash map"],
+    "notes": "Frustrated but answerable counting-pattern question."
+  },
+  {
+    "id": "arrays_hashing_checklist",
+    "category": "arrays_hashing",
+    "question": "what quick checklist should I run before choosing an arrays and hashing approach?",
+    "expected_documents": ["arrays-hashing-notes.md"],
+    "expected_terms": ["membership", "counts", "grouping", "prefix"],
+    "notes": "Should retrieve the core arrays and hashing representations."
+  },
+  {
+    "id": "two_pointers_sorted_pair_movement",
+    "category": "two_pointers",
+    "question": "when a sorted array asks for a pair sum, which pointer should move?",
+    "expected_documents": ["two-pointers-notes.md"],
+    "expected_terms": ["sorted", "pair sum", "too small", "too large"],
+    "notes": "Should retrieve sorted two-sum with opposite pointers."
+  },
+  {
+    "id": "two_pointers_safe_elimination",
+    "category": "two_pointers",
+    "question": "what is the big idea behind moving one pointer without checking every pair?",
+    "expected_documents": ["two-pointers-notes.md"],
+    "expected_terms": ["safely eliminates choices", "sorted", "boundary"],
+    "notes": "Should retrieve the two pointers core idea."
+  },
+  {
+    "id": "two_pointers_opposite_ends_trigger",
+    "category": "two_pointers",
+    "question": "what should trigger opposite-end pointers?",
+    "expected_documents": ["two-pointers-notes.md"],
+    "expected_terms": ["opposite-end pointers", "sorted array", "boundary"],
+    "notes": "Should retrieve the first main two-pointers pattern."
+  },
+  {
+    "id": "two_pointers_3sum_fixed_index",
+    "category": "two_pointers",
+    "question": "how do I turn 3Sum into repeated two-sum searches?",
+    "expected_documents": ["two-pointers-notes.md"],
+    "expected_terms": ["3Sum", "fix one", "two pointers", "sort"],
+    "notes": "Should retrieve fixed-index plus two pointers."
+  },
+  {
+    "id": "two_pointers_skip_duplicates_by_value",
+    "category": "two_pointers",
+    "question": "how do I avoid duplicate triplets after finding a valid 3Sum answer?",
+    "expected_documents": ["two-pointers-notes.md"],
+    "expected_terms": ["skip duplicates", "by value", "3Sum"],
+    "notes": "Should retrieve duplicate-skipping guidance."
+  },
+  {
+    "id": "two_pointers_move_after_recording",
+    "category": "two_pointers",
+    "question": "why do I have to move pointers after recording an answer?",
+    "expected_documents": ["two-pointers-notes.md"],
+    "expected_terms": ["recording an answer", "move pointers", "infinite loop"],
+    "notes": "Should retrieve common pointer movement bug."
+  },
+  {
+    "id": "two_pointers_container_limiting_side",
+    "category": "two_pointers",
+    "question": "for container with most water, why move the shorter side?",
+    "expected_documents": ["two-pointers-notes.md"],
+    "expected_terms": ["Container With Most Water", "shorter side", "limits"],
+    "notes": "Should retrieve boundary-limited area."
+  },
+  {
+    "id": "two_pointers_rain_water_safe_side",
+    "category": "two_pointers",
+    "question": "for trapped water, how do I know which side is safe to process?",
+    "expected_documents": ["two-pointers-notes.md"],
+    "expected_terms": ["left_max", "right_max", "limiting side", "water"],
+    "notes": "Should retrieve Trapping Rain Water."
+  },
+  {
+    "id": "two_pointers_left_right_max",
+    "category": "two_pointers",
+    "question": "what are left max and right max tracking in rain water problems?",
+    "expected_documents": ["two-pointers-notes.md"],
+    "expected_terms": ["left_max", "right_max", "tallest wall"],
+    "notes": "Should retrieve left/right max invariant."
+  },
+  {
+    "id": "two_pointers_sorted_order_safe",
+    "category": "two_pointers",
+    "question": "why does sorted order make pointer movement safe?",
+    "expected_documents": ["two-pointers-notes.md"],
+    "expected_terms": ["sorted order", "safe movement", "increases the sum"],
+    "notes": "Should retrieve sorted order movement reasoning."
+  },
+  {
+    "id": "two_pointers_one_indexed_output",
+    "category": "two_pointers",
+    "question": "what edge case do I need to remember when Two Sum II wants positions back?",
+    "expected_documents": ["two-pointers-notes.md"],
+    "expected_terms": ["1-indexed", "Two Sum II", "positions"],
+    "notes": "Should retrieve 1-indexed output warning."
+  },
+  {
+    "id": "two_pointers_sliding_window_confusion",
+    "category": "two_pointers",
+    "question": "I keep mixing up sliding window and two pointers; when is it really about boundaries?",
+    "expected_documents": ["two-pointers-notes.md", "sliding-window-notes.md"],
+    "expected_terms": ["boundaries", "window", "pointers"],
+    "notes": "Fair ambiguous query: both notes discuss pointer/window movement."
+  },
+  {
+    "id": "two_pointers_not_random",
+    "category": "two_pointers",
+    "question": "why can't I just move either pointer randomly?",
+    "expected_documents": ["two-pointers-notes.md"],
+    "expected_terms": ["limiting", "safely", "choices"],
+    "notes": "Should retrieve mental rule about deliberate pointer movement."
+  },
+  {
+    "id": "two_pointers_frustrated_sorted_pair",
+    "category": "two_pointers",
+    "question": "I'm stuck on sorted pair problems, how do I know whether left or right moves?",
+    "expected_documents": ["two-pointers-notes.md"],
+    "expected_terms": ["too small", "too large", "move l", "move r"],
+    "notes": "Frustrated but answerable two-sum pointer query."
+  },
+  {
+    "id": "two_pointers_boundary_limited_area",
+    "category": "two_pointers",
+    "question": "what changes when the answer depends on two outside boundaries?",
+    "expected_documents": ["two-pointers-notes.md"],
+    "expected_terms": ["Boundary-Limited Area", "two boundaries", "limiting boundary"],
+    "notes": "Should retrieve container/rainwater boundary pattern."
+  },
+  {
+    "id": "sliding_window_core_trigger",
+    "category": "sliding_window",
+    "question": "what should trigger a sliding window approach?",
+    "expected_documents": ["sliding-window-notes.md"],
+    "expected_terms": ["contiguous region", "window", "expands", "shrinks"],
+    "notes": "Should retrieve sliding window core idea."
+  },
+  {
+    "id": "sliding_window_frustrated_trigger",
+    "category": "sliding_window",
+    "question": "I keep messing up sliding window problems, what should trigger that pattern?",
+    "expected_documents": ["sliding-window-notes.md"],
+    "expected_terms": ["substring", "subarray", "window", "contiguous"],
+    "notes": "Frustrated but answerable sliding-window trigger."
+  },
+  {
+    "id": "sliding_window_variable_size",
+    "category": "sliding_window",
+    "question": "when should I let a substring window grow and then shrink from the left?",
+    "expected_documents": ["sliding-window-notes.md"],
+    "expected_terms": ["variable-size window", "expand", "shrink", "invalid"],
+    "notes": "Should retrieve variable-size sliding window."
+  },
+  {
+    "id": "sliding_window_fixed_size_check",
+    "category": "sliding_window",
+    "question": "for an exact length window, when do I check before moving the left pointer?",
+    "expected_documents": ["sliding-window-notes.md"],
+    "expected_terms": ["fixed-size", "check", "remove left", "size"],
+    "notes": "Should retrieve fixed-size window sequencing."
+  },
+  {
+    "id": "sliding_window_min_cover_shrink",
+    "category": "sliding_window",
+    "question": "how do I shrink after the current window finally covers all required characters?",
+    "expected_documents": ["sliding-window-notes.md"],
+    "expected_terms": ["minimum window", "valid", "shrink", "need"],
+    "notes": "Should retrieve Minimum Window Substring."
+  },
+  {
+    "id": "sliding_window_monotonic_deque_max",
+    "category": "sliding_window",
+    "question": "what should I store when every window needs its maximum quickly?",
+    "expected_documents": ["sliding-window-notes.md"],
+    "expected_terms": ["monotonic deque", "indices", "max", "expiration"],
+    "notes": "Should retrieve Sliding Window Maximum."
+  },
+  {
+    "id": "sliding_window_length_from_indices",
+    "category": "sliding_window",
+    "question": "why should I compute window size from r minus l plus one?",
+    "expected_documents": ["sliding-window-notes.md"],
+    "expected_terms": ["r - l + 1", "window size", "indices"],
+    "notes": "Should retrieve window length guidance."
+  },
+  {
+    "id": "sliding_window_update_before_move",
+    "category": "sliding_window",
+    "question": "what state update do I need before moving the left pointer?",
+    "expected_documents": ["sliding-window-notes.md"],
+    "expected_terms": ["remove", "count", "l += 1", "synchronized"],
+    "notes": "Should retrieve shrink-state synchronization."
+  },
+  {
+    "id": "sliding_window_exact_vs_surplus",
+    "category": "sliding_window",
+    "question": "what changes between an anagram window and a minimum covering window?",
+    "expected_documents": ["sliding-window-notes.md"],
+    "expected_terms": ["exactly equal", "surplus", "Permutation in String", "Minimum Window"],
+    "notes": "Should retrieve exact-vs-covering count distinction."
+  },
+  {
+    "id": "sliding_window_stale_max_freq",
+    "category": "sliding_window",
+    "question": "why is a stale max frequency okay in character replacement?",
+    "expected_documents": ["sliding-window-notes.md"],
+    "expected_terms": ["stale", "max_freq", "Longest Repeating Character Replacement"],
+    "notes": "Should retrieve stale max_freq explanation."
+  },
+  {
+    "id": "sliding_window_stock_one_pass",
+    "category": "sliding_window",
+    "question": "how is best time to buy and sell stock a one-pass window-style scan?",
+    "expected_documents": ["sliding-window-notes.md", "dynamic_programming.md"],
+    "expected_terms": ["min_price", "best profit", "one-pass"],
+    "notes": "Both sliding-window and DP notes contain this stock problem."
+  },
+  {
+    "id": "sliding_window_no_repeats",
+    "category": "sliding_window",
+    "question": "walk me through the clean pattern for longest substring with no repeats",
+    "expected_documents": ["sliding-window-notes.md"],
+    "expected_terms": ["Longest Substring Without Repeating", "used", "while"],
+    "notes": "Should retrieve variable window with a set."
+  },
+  {
+    "id": "sliding_window_replacement_frequency",
+    "category": "sliding_window",
+    "question": "why does the most common character decide how many replacements a window needs?",
+    "expected_documents": ["sliding-window-notes.md"],
+    "expected_terms": ["max_freq", "replacements_needed", "window_length", "k"],
+    "notes": "Should retrieve Longest Repeating Character Replacement."
+  },
+  {
+    "id": "sliding_window_permutation_check_before_remove",
+    "category": "sliding_window",
+    "question": "why do I compare counts before removing the left character in permutation-in-string?",
+    "expected_documents": ["sliding-window-notes.md"],
+    "expected_terms": ["Permutation in String", "Compare before removing left", "full-size window"],
+    "notes": "Should retrieve fixed-size anagram window bug."
+  },
+  {
+    "id": "sliding_window_min_window_have_need",
+    "category": "sliding_window",
+    "question": "what are have and need tracking in minimum window substring?",
+    "expected_documents": ["sliding-window-notes.md"],
+    "expected_terms": ["have", "need_types", "window", "valid"],
+    "notes": "Should retrieve Minimum Window variable roles."
+  },
+  {
+    "id": "stacks_lifo_trigger",
+    "category": "stacks",
+    "question": "what should make me think of a normal stack?",
+    "expected_documents": ["stack-notes.md"],
+    "expected_terms": ["LIFO", "most recent", "state so far"],
+    "notes": "Should retrieve core stack idea."
+  },
+  {
+    "id": "stacks_min_constant_time",
+    "category": "stacks",
+    "question": "how can a stack return the minimum in constant time after pops?",
+    "expected_documents": ["stack-notes.md"],
+    "expected_terms": ["Min Stack", "current_min", "LIFO", "pairs"],
+    "notes": "Should retrieve Min Stack."
+  },
+  {
+    "id": "stacks_min_previous_state",
+    "category": "stacks",
+    "question": "why does each pushed value remember the minimum at that moment?",
+    "expected_documents": ["stack-notes.md"],
+    "expected_terms": ["current_min", "previous minimum", "popped"],
+    "notes": "Should retrieve Min Stack pair reasoning."
+  },
+  {
+    "id": "stacks_rpn_pop_order",
+    "category": "stacks",
+    "question": "when evaluating postfix math, why does pop order matter for minus and divide?",
+    "expected_documents": ["stack-notes.md"],
+    "expected_terms": ["Reverse Polish Notation", "num2", "num1", "division"],
+    "notes": "Should retrieve RPN evaluation."
+  },
+  {
+    "id": "stacks_division_toward_zero",
+    "category": "stacks",
+    "question": "what division edge case should I remember for RPN on LeetCode?",
+    "expected_documents": ["stack-notes.md"],
+    "expected_terms": ["truncate toward zero", "floors toward negative infinity", "int(num1 / num2)"],
+    "notes": "Should retrieve RPN division warning."
+  },
+  {
+    "id": "stacks_monotonic_recognition",
+    "category": "stacks",
+    "question": "why is this monotonic stack thing so hard to recognize?",
+    "expected_documents": ["stack-notes.md"],
+    "expected_terms": ["monotonic stack", "next greater", "nearest smaller", "unresolved"],
+    "notes": "Frustrated but answerable monotonic-stack trigger."
+  },
+  {
+    "id": "stacks_next_greater_decreasing",
+    "category": "stacks",
+    "question": "for next greater problems, why do we keep a decreasing stack?",
+    "expected_documents": ["stack-notes.md"],
+    "expected_terms": ["next greater", "decreasing stack", "answers"],
+    "notes": "Should retrieve next-greater monotonic stack."
+  },
+  {
+    "id": "stacks_values_vs_indices",
+    "category": "stacks",
+    "question": "how do I decide whether the stack should store values or indices?",
+    "expected_documents": ["stack-notes.md"],
+    "expected_terms": ["values", "indices", "distance", "width"],
+    "notes": "Should retrieve values-vs-indices guidance."
+  },
+  {
+    "id": "stacks_next_greater_precompute",
+    "category": "stacks",
+    "question": "how do I precompute answers for next greater element queries?",
+    "expected_documents": ["stack-notes.md"],
+    "expected_terms": ["Next Greater Element", "precompute", "next_greater"],
+    "notes": "Should retrieve Next Greater Element I."
+  },
+  {
+    "id": "stacks_daily_temperatures_indices",
+    "category": "stacks",
+    "question": "what pattern answers how many days until a warmer temperature arrives?",
+    "expected_documents": ["stack-notes.md"],
+    "expected_terms": ["Daily Temperatures", "indices", "warmer", "decreasing"],
+    "notes": "Should retrieve monotonic stack with indices."
+  },
+  {
+    "id": "stacks_stock_span_blocks",
+    "category": "stacks",
+    "question": "how can today's stock price absorb earlier consecutive lower prices?",
+    "expected_documents": ["stack-notes.md"],
+    "expected_terms": ["Stock Span", "price, span", "absorbs", "blocks"],
+    "notes": "Should retrieve Online Stock Span."
+  },
+  {
+    "id": "stacks_car_fleet_sort_first",
+    "category": "stacks",
+    "question": "why do car fleet problems sort by position before reasoning about stacks?",
+    "expected_documents": ["stack-notes.md"],
+    "expected_terms": ["Car Fleet", "sort", "position", "time"],
+    "notes": "Should retrieve sorting plus stack-like reasoning."
+  },
+  {
+    "id": "stacks_histogram_shorter_boundary",
+    "category": "stacks",
+    "question": "why does a shorter bar tell me the right boundary for a rectangle?",
+    "expected_documents": ["stack-notes.md"],
+    "expected_terms": ["Largest Rectangle", "right boundary", "left_boundary", "increasing stack"],
+    "notes": "Should retrieve Largest Rectangle in Histogram."
+  },
+  {
+    "id": "stacks_histogram_width_formula",
+    "category": "stacks",
+    "question": "where does right minus left minus one come from in histogram rectangles?",
+    "expected_documents": ["stack-notes.md"],
+    "expected_terms": ["width", "right_boundary", "left_boundary", "Why subtract"],
+    "notes": "Should retrieve histogram boundary formula."
+  },
+  {
+    "id": "stacks_histogram_sentinel",
+    "category": "stacks",
+    "question": "why append a zero height at the end of the histogram?",
+    "expected_documents": ["stack-notes.md"],
+    "expected_terms": ["heights.append(0)", "Largest Rectangle", "stack"],
+    "notes": "Should retrieve histogram template."
+  },
+  {
+    "id": "stacks_normal_vs_monotonic",
+    "category": "stacks",
+    "question": "compare normal stack problems with monotonic stack problems",
+    "expected_documents": ["stack-notes.md"],
+    "expected_terms": ["Normal stack", "Monotonic stack", "next", "previous"],
+    "notes": "Should retrieve stack pattern summary."
+  },
+  {
+    "id": "stacks_while_inside_for_linear",
+    "category": "stacks",
+    "question": "why can a while loop inside a for loop still be linear in stack problems?",
+    "expected_documents": ["stack-notes.md"],
+    "expected_terms": ["pushed once", "popped once", "O(n)"],
+    "notes": "Should retrieve personal takeaways."
+  },
+  {
+    "id": "stacks_stack_vs_monotonic_adversarial",
+    "category": "stacks",
+    "question": "if the problem asks for the next warmer or next greater thing, is that a regular stack or monotonic stack?",
+    "expected_documents": ["stack-notes.md"],
+    "expected_terms": ["monotonic stack", "next greater", "first warmer day"],
+    "notes": "Fair adversarial distinction between stack subtypes."
+  },
+  {
+    "id": "stacks_relative_order_sorting",
+    "category": "stacks",
+    "question": "when does sorting become necessary before stack-like reasoning works?",
+    "expected_documents": ["stack-notes.md"],
+    "expected_terms": ["sort", "relative order", "Car Fleet"],
+    "notes": "Should retrieve Car Fleet and sorting note."
+  },
+  {
+    "id": "stacks_unresolved_candidates",
+    "category": "stacks",
+    "question": "what does it mean that a monotonic stack stores unresolved candidates?",
+    "expected_documents": ["stack-notes.md"],
+    "expected_terms": ["unresolved candidates", "monotonic stack", "answers"],
+    "notes": "Should retrieve monotonic stack core idea."
+  },
+  {
+    "id": "binary_search_monotonic_decision",
+    "category": "binary_search",
+    "question": "what makes a problem binary search even when there is no obvious sorted array?",
+    "expected_documents": ["binary-search-notes.md"],
+    "expected_terms": ["monotonic", "eliminate half", "search space"],
+    "notes": "Should retrieve binary search core idea."
+  },
+  {
+    "id": "binary_search_exact_target",
+    "category": "binary_search",
+    "question": "what is the template when I only need to find an exact target in a sorted array?",
+    "expected_documents": ["binary-search-notes.md"],
+    "expected_terms": ["Exact Target Search", "while l <= r", "move past mid"],
+    "notes": "Should retrieve exact target search."
+  },
+  {
+    "id": "binary_search_final_candidate_bug",
+    "category": "binary_search",
+    "question": "what bug happens if I use while l < r for exact search and never check the final candidate?",
+    "expected_documents": ["binary-search-notes.md"],
+    "expected_terms": ["final candidate", "while l < r", "Common bug"],
+    "notes": "Should retrieve exact-search common bug."
+  },
+  {
+    "id": "binary_search_first_true",
+    "category": "binary_search",
+    "question": "how do I find the smallest answer that passes a yes/no test?",
+    "expected_documents": ["binary-search-notes.md"],
+    "expected_terms": ["first true", "works", "minimum", "r = mid"],
+    "notes": "Should retrieve first-true lower-bound search."
+  },
+  {
+    "id": "binary_search_last_true",
+    "category": "binary_search",
+    "question": "why do I round the middle upward when keeping the left endpoint?",
+    "expected_documents": ["binary-search-notes.md"],
+    "expected_terms": ["last true", "round mid upward", "l = mid"],
+    "notes": "Should retrieve last-true anti-loop guidance."
+  },
+  {
+    "id": "binary_search_anti_loop_rules",
+    "category": "binary_search",
+    "question": "how do I keep binary search from getting stuck forever?",
+    "expected_documents": ["binary-search-notes.md"],
+    "expected_terms": ["infinite loop", "shrinks the interval", "round"],
+    "notes": "Should retrieve anti-infinite-loop rules."
+  },
+  {
+    "id": "binary_search_koko_answer_space",
+    "category": "binary_search",
+    "question": "how is choosing an eating speed really a search over possible answers?",
+    "expected_documents": ["binary-search-notes.md"],
+    "expected_terms": ["Koko", "minimum speed", "time <= h", "first true"],
+    "notes": "Should retrieve Koko Eating Bananas."
+  },
+  {
+    "id": "binary_search_2d_matrix_row",
+    "category": "binary_search",
+    "question": "how do I search a matrix when each row starts after the previous row ends?",
+    "expected_documents": ["binary-search-notes.md"],
+    "expected_terms": ["Search a 2D Matrix", "candidate row", "last true"],
+    "notes": "Should retrieve 2D matrix row search."
+  },
+  {
+    "id": "binary_search_flattened_matrix",
+    "category": "binary_search",
+    "question": "how do I convert a flat binary search index back into row and column?",
+    "expected_documents": ["binary-search-notes.md"],
+    "expected_terms": ["row = mid // n", "col = mid % n", "flattened"],
+    "notes": "Should retrieve flattened matrix alternative."
+  },
+  {
+    "id": "binary_search_rotated_min",
+    "category": "binary_search",
+    "question": "why compare mid to the right side when finding the minimum in a rotated array?",
+    "expected_documents": ["binary-search-notes.md"],
+    "expected_terms": ["Find Minimum", "rotated", "nums[r]", "right"],
+    "notes": "Should retrieve rotated minimum search."
+  },
+  {
+    "id": "binary_search_rotated_target",
+    "category": "binary_search",
+    "question": "what changes when I search for a target inside a rotated sorted array?",
+    "expected_documents": ["binary-search-notes.md"],
+    "expected_terms": ["Search in Rotated Sorted Array", "sorted half", "target"],
+    "notes": "Should retrieve rotated target search."
+  },
+  {
+    "id": "binary_search_time_map",
+    "category": "binary_search",
+    "question": "how do I get the latest value at or before a timestamp?",
+    "expected_documents": ["binary-search-notes.md"],
+    "expected_terms": ["Time Based Key-Value Store", "timestamp", "last true"],
+    "notes": "Should retrieve TimeMap binary search."
+  },
+  {
+    "id": "binary_search_median_partition",
+    "category": "binary_search",
+    "question": "what is the partition idea for median of two sorted arrays?",
+    "expected_documents": ["binary-search-notes.md"],
+    "expected_terms": ["Median of Two Sorted Arrays", "partition", "left", "right"],
+    "notes": "Should retrieve median partition binary search."
+  },
+  {
+    "id": "binary_search_return_value_vs_index",
+    "category": "binary_search",
+    "question": "how do I avoid returning an index when the problem asks for the value?",
+    "expected_documents": ["binary-search-notes.md"],
+    "expected_terms": ["Returning index instead of value", "Common Bugs", "value"],
+    "notes": "Should retrieve binary search common bug."
+  },
+  {
+    "id": "binary_search_frustrated_not_sorted",
+    "category": "binary_search",
+    "question": "I'm stuck on binary search when the array is not obviously sorted",
+    "expected_documents": ["binary-search-notes.md"],
+    "expected_terms": ["answer space", "monotonic decisions", "first true"],
+    "notes": "Frustrated but answerable binary-search-on-answer wording."
+  },
+  {
+    "id": "basic_graphs_dfs_bfs_reachable",
     "category": "basic_graphs",
     "question": "how do I know a problem is just asking me to explore reachable things?",
     "expected_documents": ["basic-graphs.md"],
-    "expected_terms": ["dfs", "bfs", "reachable", "visited"],
+    "expected_terms": ["DFS", "BFS", "reachable", "visited"],
     "notes": "Should retrieve the core DFS/BFS traversal guidance."
   },
   {
@@ -56,39 +864,79 @@
     "notes": "Should retrieve Number of Islands as grid connected components."
   },
   {
+    "id": "basic_graphs_max_area_region",
+    "category": "basic_graphs",
+    "question": "if I need the biggest land blob instead of just the count, what changes?",
+    "expected_documents": ["basic-graphs.md"],
+    "expected_terms": ["Max Area of Island", "size", "area", "DFS"],
+    "notes": "Should retrieve Max Area of Island."
+  },
+  {
     "id": "basic_graphs_clone_graph_mapping",
     "category": "basic_graphs",
     "question": "how should I think about copying a graph without looping forever?",
     "expected_documents": ["basic-graphs.md"],
-    "expected_terms": ["clone graph", "old-to-new", "hashmap", "cycles"],
+    "expected_terms": ["Clone Graph", "old-to-new", "hashmap", "cycles"],
     "notes": "Should retrieve Clone Graph and the old-to-new dictionary."
+  },
+  {
+    "id": "basic_graphs_walls_gates_queue_start",
+    "category": "basic_graphs",
+    "question": "when rooms all need distance to the nearest exit, where should the queue start?",
+    "expected_documents": ["basic-graphs.md"],
+    "expected_terms": ["multi-source", "queue", "nearest", "distance"],
+    "notes": "Should retrieve Walls and Gates / Islands and Treasure."
   },
   {
     "id": "basic_graphs_rotting_oranges_minutes",
     "category": "basic_graphs",
     "question": "walk me through the pattern where oranges change state minute by minute",
     "expected_documents": ["basic-graphs.md"],
-    "expected_terms": ["rotting oranges", "multi-source", "level", "minute"],
+    "expected_terms": ["Rotting Oranges", "multi-source", "level", "minute"],
     "notes": "Should retrieve multi-source BFS by levels."
+  },
+  {
+    "id": "basic_graphs_rotting_oranges_bug",
+    "category": "basic_graphs",
+    "question": "what edge case causes the minute count to be off in rotting oranges?",
+    "expected_documents": ["basic-graphs.md"],
+    "expected_terms": ["Increment minutes", "at least one orange rots", "layer"],
+    "notes": "Should retrieve the Rotting Oranges common bug."
   },
   {
     "id": "basic_graphs_pacific_reverse_search",
     "category": "basic_graphs",
     "question": "why start from the oceans instead of testing every cell one by one?",
     "expected_documents": ["basic-graphs.md"],
-    "expected_terms": ["pacific atlantic", "reverse search", "oceans"],
+    "expected_terms": ["Pacific Atlantic", "reverse search", "oceans"],
     "notes": "Should retrieve Pacific Atlantic reverse traversal."
   },
   {
-    "id": "basic_graphs_prereq_cycle",
+    "id": "basic_graphs_surrounded_escape",
     "category": "basic_graphs",
-    "question": "what should I think when a course depends on another course first?",
-    "expected_documents": ["basic-graphs.md", "advanced-graphs.md"],
-    "expected_terms": ["prerequisites", "directed", "cycle", "topological"],
-    "notes": "Either graph note can satisfy prerequisite/order retrieval."
+    "question": "for captured regions, how do I identify the cells that should not flip?",
+    "expected_documents": ["basic-graphs.md"],
+    "expected_terms": ["Surrounded Regions", "border", "safe", "reverse"],
+    "notes": "Should retrieve Surrounded Regions border-safe search."
   },
   {
-    "id": "basic_graphs_order_courses",
+    "id": "basic_graphs_prereq_pattern",
+    "category": "basic_graphs",
+    "question": "this graph problem with prerequisites is so confusing, what pattern is it?",
+    "expected_documents": ["basic-graphs.md", "advanced-graphs.md"],
+    "expected_terms": ["prerequisites", "directed", "cycle", "topological"],
+    "notes": "Frustrated but answerable prerequisite graph query."
+  },
+  {
+    "id": "basic_graphs_course_schedule_cycle",
+    "category": "basic_graphs",
+    "question": "how do I know if a course schedule is impossible?",
+    "expected_documents": ["basic-graphs.md"],
+    "expected_terms": ["Course Schedule", "cycle", "directed", "visiting"],
+    "notes": "Should retrieve directed cycle detection."
+  },
+  {
+    "id": "basic_graphs_course_order_indegree",
     "category": "basic_graphs",
     "question": "how do I return an order of courses where every requirement comes earlier?",
     "expected_documents": ["basic-graphs.md", "advanced-graphs.md"],
@@ -96,28 +944,132 @@
     "notes": "Should retrieve Course Schedule II or Kahn's algorithm."
   },
   {
-    "id": "basic_graphs_extra_edge_cycle",
+    "id": "basic_graphs_valid_tree",
+    "category": "basic_graphs",
+    "question": "what tells me an undirected graph is really one tree?",
+    "expected_documents": ["basic-graphs.md"],
+    "expected_terms": ["connected", "n - 1", "tree", "edges"],
+    "notes": "Should retrieve Graph Valid Tree."
+  },
+  {
+    "id": "basic_graphs_connected_components",
+    "category": "basic_graphs",
+    "question": "how do I count separate groups when nodes are connected by undirected edges?",
+    "expected_documents": ["basic-graphs.md"],
+    "expected_terms": ["connected components", "unvisited", "DFS", "BFS"],
+    "notes": "Should retrieve connected components."
+  },
+  {
+    "id": "basic_graphs_redundant_connection",
     "category": "basic_graphs",
     "question": "what structure spots the edge that closes a loop in an almost-tree?",
     "expected_documents": ["basic-graphs.md"],
-    "expected_terms": ["redundant connection", "union-find", "cycle"],
+    "expected_terms": ["Redundant Connection", "Union-Find", "cycle"],
     "notes": "Should retrieve Redundant Connection and DSU."
   },
   {
-    "id": "basic_graphs_word_transformations",
+    "id": "basic_graphs_word_ladder_implicit",
     "category": "basic_graphs",
     "question": "how do I model changing one letter at a time as a shortest path problem?",
     "expected_documents": ["basic-graphs.md", "advanced-graphs.md"],
-    "expected_terms": ["word ladder", "implicit graph", "wildcard", "bfs"],
+    "expected_terms": ["Word Ladder", "implicit graph", "wildcard", "BFS"],
     "notes": "Should retrieve Word Ladder in either graph notes file."
   },
   {
-    "id": "advanced_graphs_weighted_shortest_path",
+    "id": "basic_graphs_bfs_vs_dfs_shortest",
+    "category": "basic_graphs",
+    "question": "I keep choosing DFS when I should use BFS, how do I tell?",
+    "expected_documents": ["basic-graphs.md"],
+    "expected_terms": ["BFS", "shortest", "unweighted", "reachable"],
+    "notes": "Fair BFS-vs-DFS wording grounded in traversal and Word Ladder notes."
+  },
+  {
+    "id": "basic_graphs_reverse_search_trigger",
+    "category": "basic_graphs",
+    "question": "what should trigger reverse search from a boundary?",
+    "expected_documents": ["basic-graphs.md"],
+    "expected_terms": ["Reverse search", "border", "safe", "escape"],
+    "notes": "Should retrieve Pacific Atlantic / Surrounded Regions trigger."
+  },
+  {
+    "id": "basic_graphs_multi_source_trigger",
+    "category": "basic_graphs",
+    "question": "when do I start BFS from all targets at once instead of one cell at a time?",
+    "expected_documents": ["basic-graphs.md"],
+    "expected_terms": ["multi-source BFS", "all targets", "nearest distance"],
+    "notes": "Should retrieve multi-source BFS mental rule."
+  },
+  {
+    "id": "basic_graphs_directed_cycle_states",
+    "category": "basic_graphs",
+    "question": "what do visiting and done mean in directed graph cycle detection?",
+    "expected_documents": ["basic-graphs.md"],
+    "expected_terms": ["visiting", "done", "recursion stack", "cycle"],
+    "notes": "Should retrieve Course Schedule DFS states."
+  },
+  {
+    "id": "basic_graphs_adjacency_list_neighbors",
+    "category": "basic_graphs",
+    "question": "what does DFS look like when each node maps to neighbors?",
+    "expected_documents": ["basic-graphs.md"],
+    "expected_terms": ["adjacency list", "neighbors", "visited", "dfs"],
+    "notes": "Should retrieve DFS on an adjacency list."
+  },
+  {
+    "id": "basic_graphs_undirected_add_both",
+    "category": "basic_graphs",
+    "question": "what common bug happens when building an undirected graph?",
+    "expected_documents": ["basic-graphs.md"],
+    "expected_terms": ["add both directions", "graph[a].append(b)", "undirected"],
+    "notes": "Should retrieve connected components common bug."
+  },
+  {
+    "id": "basic_graphs_word_ladder_mark_enqueue",
+    "category": "basic_graphs",
+    "question": "when should I mark a word visited in word ladder BFS?",
+    "expected_documents": ["basic-graphs.md"],
+    "expected_terms": ["Mark visited when enqueueing", "Word Ladder", "BFS"],
+    "notes": "Should retrieve Word Ladder implementation detail."
+  },
+  {
+    "id": "basic_graphs_graph_cycle_vs_linked_cycle",
+    "category": "basic_graphs",
+    "question": "is a cycle in prerequisites handled the same way as a cycle in a linked list?",
+    "expected_documents": ["basic-graphs.md", "linked_lists.md"],
+    "expected_terms": ["cycle", "directed", "fast", "slow"],
+    "notes": "Fair ambiguous graph-vs-linked-list cycle question."
+  },
+  {
+    "id": "basic_graphs_high_level_triggers",
+    "category": "basic_graphs",
+    "question": "what are the high-level memory triggers for basic graph patterns?",
+    "expected_documents": ["basic-graphs.md"],
+    "expected_terms": ["islands", "nearest distance", "prerequisites", "Union-Find"],
+    "notes": "Should retrieve the final high-level graph trigger summary."
+  },
+  {
+    "id": "advanced_graphs_dijkstra_nonnegative",
     "category": "advanced_graphs",
     "question": "which tool fits cheapest paths when every edge cost is nonnegative?",
     "expected_documents": ["advanced-graphs.md"],
-    "expected_terms": ["dijkstra", "nonnegative", "weighted", "shortest"],
+    "expected_terms": ["Dijkstra", "nonnegative", "weighted", "shortest"],
     "notes": "Should retrieve Dijkstra's algorithm."
+  },
+  {
+    "id": "advanced_graphs_heap_tuple_order",
+    "category": "advanced_graphs",
+    "question": "what order should I put things in the priority queue for Dijkstra?",
+    "expected_documents": ["advanced-graphs.md"],
+    "expected_terms": ["Heap", "cost, node", "tuple", "Python"],
+    "notes": "Should retrieve Dijkstra heap details."
+  },
+  {
+    "id": "advanced_graphs_skip_stale_paths",
+    "category": "advanced_graphs",
+    "question": "why can the priority queue contain old worse paths and how do I ignore them?",
+    "expected_documents": ["advanced-graphs.md"],
+    "expected_terms": ["stale", "dist", "cost", "continue"],
+    "notes": "Should retrieve stale-state handling in Dijkstra."
   },
   {
     "id": "advanced_graphs_expanded_state",
@@ -128,60 +1080,156 @@
     "notes": "Should retrieve Dijkstra with expanded state."
   },
   {
-    "id": "advanced_graphs_k_stops_copy",
+    "id": "advanced_graphs_k_stops_bellman_copy",
     "category": "advanced_graphs",
     "question": "why do cheapest flights with a stop limit use rounds and a copied price array?",
     "expected_documents": ["advanced-graphs.md"],
-    "expected_terms": ["bellman-ford", "copy", "stops", "edges"],
+    "expected_terms": ["Bellman-Ford", "copy", "stops", "edges"],
     "notes": "Should retrieve Bellman-Ford style DP."
   },
   {
-    "id": "advanced_graphs_connect_everything_min_cost",
+    "id": "advanced_graphs_mst_connect_all",
     "category": "advanced_graphs",
     "question": "what algorithm family is for wiring every point together as cheaply as possible?",
     "expected_documents": ["advanced-graphs.md"],
-    "expected_terms": ["minimum spanning tree", "connect all nodes", "minimum total cost"],
+    "expected_terms": ["Minimum Spanning Tree", "connect all nodes", "minimum total cost"],
     "notes": "Should retrieve MST."
+  },
+  {
+    "id": "advanced_graphs_prim_growth",
+    "category": "advanced_graphs",
+    "question": "how does the approach that grows one connected tree choose its next edge?",
+    "expected_documents": ["advanced-graphs.md"],
+    "expected_terms": ["Prim", "cheapest edge", "visited", "unvisited"],
+    "notes": "Should retrieve Prim's algorithm."
   },
   {
     "id": "advanced_graphs_kruskal_sort_edges",
     "category": "advanced_graphs",
     "question": "when would I sort all edges and skip the ones that make cycles?",
     "expected_documents": ["advanced-graphs.md"],
-    "expected_terms": ["kruskal", "sort", "union-find", "cycle"],
+    "expected_terms": ["Kruskal", "sort", "Union-Find", "cycle"],
     "notes": "Should retrieve Kruskal's algorithm."
+  },
+  {
+    "id": "advanced_graphs_kahn_order_constraints",
+    "category": "advanced_graphs",
+    "question": "how does Kahn's algorithm process directed ordering constraints?",
+    "expected_documents": ["advanced-graphs.md", "basic-graphs.md"],
+    "expected_terms": ["Kahn", "indegree", "queue", "cycle"],
+    "notes": "Should retrieve topological sort / Kahn's algorithm."
+  },
+  {
+    "id": "advanced_graphs_edge_using_dfs",
+    "category": "advanced_graphs",
+    "question": "what changes when the graph path must use every ticket exactly once?",
+    "expected_documents": ["advanced-graphs.md"],
+    "expected_terms": ["edge-using DFS", "postorder", "tickets", "reverse"],
+    "notes": "Should retrieve Reconstruct Itinerary / edge-using DFS."
+  },
+  {
+    "id": "advanced_graphs_state_matters",
+    "category": "advanced_graphs",
+    "question": "what does it mean that advanced graph state may be node plus extra information?",
+    "expected_documents": ["advanced-graphs.md"],
+    "expected_terms": ["node + extra information", "city, flights_used", "state"],
+    "notes": "Should retrieve general state guidance."
+  },
+  {
+    "id": "advanced_graphs_bottleneck_cost",
+    "category": "advanced_graphs",
+    "question": "what if the path cost is the highest cell seen instead of the sum of steps?",
+    "expected_documents": ["advanced-graphs.md"],
+    "expected_terms": ["bottleneck", "max", "Dijkstra", "Swim"],
+    "notes": "Should retrieve Swim in Rising Water and non-additive Dijkstra costs."
+  },
+  {
+    "id": "advanced_graphs_heap_mistakes",
+    "category": "advanced_graphs",
+    "question": "what heap mistakes keep breaking my advanced graph solutions?",
+    "expected_documents": ["advanced-graphs.md"],
+    "expected_terms": ["heapq.heappop", "heapq.heappush", "tuple order", "heapify"],
+    "notes": "Should retrieve heap details matter."
+  },
+  {
+    "id": "advanced_graphs_mst_greedy_safe",
+    "category": "advanced_graphs",
+    "question": "why are greedy choices safe in Prim and Kruskal?",
+    "expected_documents": ["advanced-graphs.md"],
+    "expected_terms": ["Prim", "Kruskal", "cut property", "MST"],
+    "notes": "Should retrieve MST greedy explanation."
+  },
+  {
+    "id": "advanced_graphs_construct_nodes_edges",
+    "category": "advanced_graphs",
+    "question": "before choosing an algorithm, how do I figure out what the nodes and edges are?",
+    "expected_documents": ["advanced-graphs.md"],
+    "expected_terms": ["Graph construction", "nodes", "edges", "neighbor generation"],
+    "notes": "Should retrieve graph construction guidance."
+  },
+  {
+    "id": "advanced_graphs_word_ladder_wildcards",
+    "category": "advanced_graphs",
+    "question": "why do wildcard buckets make word ladder faster?",
+    "expected_documents": ["advanced-graphs.md", "basic-graphs.md"],
+    "expected_terms": ["Word Ladder", "wildcard buckets", "implicit graph"],
+    "notes": "Should retrieve Word Ladder optimization."
+  },
+  {
+    "id": "advanced_graphs_cheapest_flights_normal_dijkstra",
+    "category": "advanced_graphs",
+    "question": "why is normal Dijkstra awkward for cheapest flights with a stop budget?",
+    "expected_documents": ["advanced-graphs.md"],
+    "expected_terms": ["Cheapest Flights", "different states", "stop budget"],
+    "notes": "Should retrieve Cheapest Flights Within K Stops."
+  },
+  {
+    "id": "advanced_graphs_network_delay",
+    "category": "advanced_graphs",
+    "question": "how do I solve network delay after finding shortest time to every node?",
+    "expected_documents": ["advanced-graphs.md"],
+    "expected_terms": ["Network Delay", "Dijkstra", "maximum shortest time"],
+    "notes": "Should retrieve Network Delay Time."
   },
   {
     "id": "advanced_graphs_alien_dictionary",
     "category": "advanced_graphs",
     "question": "how do sorted alien words turn into ordering constraints between letters?",
     "expected_documents": ["advanced-graphs.md"],
-    "expected_terms": ["alien dictionary", "first differing", "topological", "indegree"],
+    "expected_terms": ["Alien Dictionary", "first differing", "topological", "indegree"],
     "notes": "Should retrieve Alien Dictionary."
   },
   {
-    "id": "advanced_graphs_use_every_ticket",
+    "id": "advanced_graphs_itinerary_postorder",
     "category": "advanced_graphs",
-    "question": "what changes when the graph path must use every ticket exactly once?",
+    "question": "why does reconstruct itinerary append airports after using outgoing tickets?",
     "expected_documents": ["advanced-graphs.md"],
-    "expected_terms": ["edge-using dfs", "postorder", "tickets", "reverse"],
-    "notes": "Should retrieve Reconstruct Itinerary / edge-using DFS."
-  },
-  {
-    "id": "advanced_graphs_bottleneck_grid",
-    "category": "advanced_graphs",
-    "question": "what if the path cost is the highest cell seen instead of the sum of steps?",
-    "expected_documents": ["advanced-graphs.md"],
-    "expected_terms": ["bottleneck", "max", "dijkstra", "swim"],
-    "notes": "Should retrieve Swim in Rising Water and non-additive Dijkstra costs."
+    "expected_terms": ["Reconstruct Itinerary", "postorder", "outgoing edges", "reverse"],
+    "notes": "Should retrieve itinerary postorder reasoning."
   },
   {
     "id": "dynamic_programming_recognize_state",
     "category": "dynamic_programming",
-    "question": "how do I recognize what my DP state should mean?",
+    "question": "I'm lost on DP states, what am I supposed to define?",
     "expected_documents": ["dynamic_programming.md"],
     "expected_terms": ["state", "choice", "transition", "base case"],
-    "notes": "Should retrieve the core DP mental model."
+    "notes": "Frustrated but answerable core DP mental model."
+  },
+  {
+    "id": "dynamic_programming_before_coding",
+    "category": "dynamic_programming",
+    "question": "what should I write down before coding a dynamic programming solution?",
+    "expected_documents": ["dynamic_programming.md"],
+    "expected_terms": ["dp[...] mean", "choices", "base cases", "space"],
+    "notes": "Should retrieve core DP checklist."
+  },
+  {
+    "id": "dynamic_programming_one_d_trigger",
+    "category": "dynamic_programming",
+    "question": "how do I recognize a 1-D DP problem?",
+    "expected_documents": ["dynamic_programming.md"],
+    "expected_terms": ["1-D DP", "previous", "future", "dp[i]"],
+    "notes": "Should retrieve 1-D DP category."
   },
   {
     "id": "dynamic_programming_loop_direction",
@@ -192,7 +1240,15 @@
     "notes": "Should retrieve loop direction guidance."
   },
   {
-    "id": "dynamic_programming_coin_reuse",
+    "id": "dynamic_programming_amount_knapsack",
+    "category": "dynamic_programming",
+    "question": "what should trigger amount or knapsack DP?",
+    "expected_documents": ["dynamic_programming.md"],
+    "expected_terms": ["Amount / Knapsack", "target sum", "dp[amt]"],
+    "notes": "Should retrieve amount / knapsack DP category."
+  },
+  {
+    "id": "dynamic_programming_coin_reuse_forward",
     "category": "dynamic_programming",
     "question": "why does unlimited coin reuse make the amount loop go upward?",
     "expected_documents": ["dynamic_programming.md"],
@@ -200,15 +1256,39 @@
     "notes": "Should retrieve amount/knapsack DP loop direction."
   },
   {
-    "id": "dynamic_programming_each_item_once",
+    "id": "dynamic_programming_each_item_once_backward",
     "category": "dynamic_programming",
     "question": "what loop direction prevents me from using the same number twice?",
     "expected_documents": ["dynamic_programming.md"],
-    "expected_terms": ["backward", "used once", "same num twice", "partition"],
+    "expected_terms": ["backward", "used once", "same num twice", "Partition"],
     "notes": "Should retrieve 0/1 subset style DP."
   },
   {
-    "id": "dynamic_programming_grid_memo",
+    "id": "dynamic_programming_two_string_table",
+    "category": "dynamic_programming",
+    "question": "when two strings are involved, what are the two coordinates in the table?",
+    "expected_documents": ["dynamic_programming.md"],
+    "expected_terms": ["2-D String DP", "dp[i][j]", "word1", "word2"],
+    "notes": "Should retrieve 2-D string DP."
+  },
+  {
+    "id": "dynamic_programming_prefix_suffix_confusion",
+    "category": "dynamic_programming",
+    "question": "how do I avoid mixing prefix and suffix definitions in string DP?",
+    "expected_documents": ["dynamic_programming.md"],
+    "expected_terms": ["prefix", "suffix", "do not mix", "top-left"],
+    "notes": "Should retrieve prefix/suffix DP warning."
+  },
+  {
+    "id": "dynamic_programming_matrix_rows_cols",
+    "category": "dynamic_programming",
+    "question": "how should I label rows and columns when drawing a DP matrix?",
+    "expected_documents": ["dynamic_programming.md"],
+    "expected_terms": ["row", "col", "vertical", "horizontal"],
+    "notes": "Should retrieve matrix rule."
+  },
+  {
+    "id": "dynamic_programming_grid_dfs_memo",
     "category": "dynamic_programming",
     "question": "what does memoization buy me when DFS starts from many grid cells?",
     "expected_documents": ["dynamic_programming.md"],
@@ -216,12 +1296,20 @@
     "notes": "Should retrieve grid DP / DFS + memo."
   },
   {
-    "id": "dynamic_programming_edit_distance_ops",
+    "id": "dynamic_programming_memo_vs_visited",
     "category": "dynamic_programming",
-    "question": "how should I think about insert, delete, and replace in edit distance?",
+    "question": "is DP memoization the same thing as a graph visited set?",
+    "expected_documents": ["dynamic_programming.md", "basic-graphs.md"],
+    "expected_terms": ["memo", "visited", "DFS", "computed"],
+    "notes": "Fair ambiguous memo-vs-visited question."
+  },
+  {
+    "id": "dynamic_programming_lip_no_visited",
+    "category": "dynamic_programming",
+    "question": "why does longest increasing path not need a visited set?",
     "expected_documents": ["dynamic_programming.md"],
-    "expected_terms": ["edit distance", "insert", "delete", "replace"],
-    "notes": "Should retrieve Edit Distance notes."
+    "expected_terms": ["Longest Increasing Path", "strictly increasing", "cycle"],
+    "notes": "Should retrieve grid DP note."
   },
   {
     "id": "dynamic_programming_state_machine_stock",
@@ -240,147 +1328,267 @@
     "notes": "Should retrieve palindrome center expansion."
   },
   {
-    "id": "arrays_hashing_fast_lookup",
-    "category": "arrays_hashing",
-    "question": "what question should make me replace repeated searching with a set or map?",
-    "expected_documents": ["arrays-hashing-notes.md"],
-    "expected_terms": ["lookup", "set", "dict", "O(1)"],
-    "notes": "Should retrieve arrays and hashing core idea."
+    "id": "dynamic_programming_edit_distance_ops",
+    "category": "dynamic_programming",
+    "question": "how should I think about insert, delete, and replace in edit distance?",
+    "expected_documents": ["dynamic_programming.md"],
+    "expected_terms": ["Edit Distance", "insert", "delete", "replace"],
+    "notes": "Should retrieve Edit Distance notes."
   },
   {
-    "id": "arrays_hashing_group_equivalent",
-    "category": "arrays_hashing",
-    "question": "how do I group words that are equivalent even though their letters are ordered differently?",
-    "expected_documents": ["arrays-hashing-notes.md"],
-    "expected_terms": ["anagrams", "canonical key", "tuple", "count"],
-    "notes": "Should retrieve Group Anagrams."
+    "id": "dynamic_programming_coin_change_skip_use",
+    "category": "dynamic_programming",
+    "question": "for coin change two, why does every cell have a skip option?",
+    "expected_documents": ["dynamic_programming.md"],
+    "expected_terms": ["Coin Change II", "skip", "use", "dp[amt][j]"],
+    "notes": "Should retrieve Coin Change II."
   },
   {
-    "id": "arrays_hashing_unambiguous_encoding",
-    "category": "arrays_hashing",
-    "question": "why is a separator alone unsafe when encoding a list of strings?",
-    "expected_documents": ["arrays-hashing-notes.md"],
-    "expected_terms": ["delimiter", "length prefix", "decode", "ambiguous"],
-    "notes": "Should retrieve Encode and Decode Strings."
+    "id": "dynamic_programming_target_sum_memo",
+    "category": "dynamic_programming",
+    "question": "what state should I memoize for target sum before doing the math trick?",
+    "expected_documents": ["dynamic_programming.md"],
+    "expected_terms": ["Target Sum", "dp(i, val)", "Memo key"],
+    "notes": "Should retrieve Target Sum recursive state."
   },
   {
-    "id": "binary_search_monotonic_decision",
-    "category": "binary_search",
-    "question": "what makes a problem binary search even when there is no obvious sorted array?",
-    "expected_documents": ["binary-search-notes.md"],
-    "expected_terms": ["monotonic", "eliminate half", "search space"],
-    "notes": "Should retrieve binary search core idea."
+    "id": "dynamic_programming_target_sum_subset",
+    "category": "dynamic_programming",
+    "question": "how does target sum become a subset sum problem?",
+    "expected_documents": ["dynamic_programming.md"],
+    "expected_terms": ["subset", "P", "N", "target + total"],
+    "notes": "Should retrieve Target Sum transformation."
   },
   {
-    "id": "binary_search_first_true",
-    "category": "binary_search",
-    "question": "how do I find the smallest answer that passes a yes/no test?",
-    "expected_documents": ["binary-search-notes.md"],
-    "expected_terms": ["first true", "works", "minimum", "r = mid"],
-    "notes": "Should retrieve first-true lower-bound search."
+    "id": "dynamic_programming_stock_actions_states",
+    "category": "dynamic_programming",
+    "question": "why are buy and sell actions different from hold, sold, and rest states?",
+    "expected_documents": ["dynamic_programming.md"],
+    "expected_terms": ["Buy and sell are actions", "Hold, sold, and rest are states"],
+    "notes": "Should retrieve stock cooldown distinction."
   },
   {
-    "id": "binary_search_last_true",
-    "category": "binary_search",
-    "question": "why do I round the middle upward when keeping the left half's endpoint?",
-    "expected_documents": ["binary-search-notes.md"],
-    "expected_terms": ["last true", "round mid upward", "l = mid"],
-    "notes": "Should retrieve last-true anti-loop guidance."
+    "id": "dynamic_programming_interleaving_indexing",
+    "category": "dynamic_programming",
+    "question": "what indexing detail trips people up in interleaving string?",
+    "expected_documents": ["dynamic_programming.md"],
+    "expected_terms": ["Interleaving String", "i+j-1", "prefix"],
+    "notes": "Should retrieve Interleaving String."
   },
   {
-    "id": "binary_search_koko_speed",
-    "category": "binary_search",
-    "question": "how is choosing an eating speed really a search over possible answers?",
-    "expected_documents": ["binary-search-notes.md"],
-    "expected_terms": ["koko", "minimum speed", "time <= h", "first true"],
-    "notes": "Should retrieve Koko Eating Bananas."
+    "id": "dynamic_programming_lip_combo_hard",
+    "category": "dynamic_programming",
+    "question": "why is longest increasing path a combination of grid traversal and DP?",
+    "expected_documents": ["dynamic_programming.md"],
+    "expected_terms": ["combination hard", "grid traversal", "DFS", "memoization"],
+    "notes": "Should retrieve Longest Increasing Path lesson."
   },
   {
-    "id": "sliding_window_when_variable",
-    "category": "sliding_window",
-    "question": "when should I let a substring window grow and then shrink from the left?",
-    "expected_documents": ["sliding-window-notes.md"],
-    "expected_terms": ["variable-size window", "expand", "shrink", "invalid"],
-    "notes": "Should retrieve variable-size sliding window."
+    "id": "dynamic_programming_lcs_transition",
+    "category": "dynamic_programming",
+    "question": "what changes in LCS when the two current characters match or don't match?",
+    "expected_documents": ["dynamic_programming.md"],
+    "expected_terms": ["Longest Common Subsequence", "chars match", "skip"],
+    "notes": "Should retrieve LCS transition."
   },
   {
-    "id": "sliding_window_fixed_size_check",
-    "category": "sliding_window",
-    "question": "for an exact length window, when do I check before moving the left pointer?",
-    "expected_documents": ["sliding-window-notes.md"],
-    "expected_terms": ["fixed-size", "check", "remove left", "size"],
-    "notes": "Should retrieve fixed-size window sequencing."
+    "id": "dynamic_programming_partition_equal_subset",
+    "category": "dynamic_programming",
+    "question": "why does partition equal subset sum loop backward?",
+    "expected_documents": ["dynamic_programming.md"],
+    "expected_terms": ["Partition Equal Subset Sum", "loop backward", "same num twice"],
+    "notes": "Should retrieve Partition Equal Subset Sum."
   },
   {
-    "id": "sliding_window_min_cover",
-    "category": "sliding_window",
-    "question": "how do I shrink after the current window finally covers all required characters?",
-    "expected_documents": ["sliding-window-notes.md"],
-    "expected_terms": ["minimum window", "valid", "shrink", "need"],
-    "notes": "Should retrieve Minimum Window Substring."
+    "id": "dynamic_programming_decode_base_case",
+    "category": "dynamic_programming",
+    "question": "why does a decoding path count only when it reaches the end?",
+    "expected_documents": ["dynamic_programming.md"],
+    "expected_terms": ["Decode Ways", "base cases", "valid paths"],
+    "notes": "Should retrieve Decode Ways."
   },
   {
-    "id": "sliding_window_replacement_frequency",
-    "category": "sliding_window",
-    "question": "why does the most common character decide how many replacements a window needs?",
-    "expected_documents": ["sliding-window-notes.md"],
-    "expected_terms": ["max_freq", "replacements_needed", "window_length", "k"],
-    "notes": "Should retrieve Longest Repeating Character Replacement."
+    "id": "dynamic_programming_coin_change_min",
+    "category": "dynamic_programming",
+    "question": "what is dp amount supposed to mean for minimum coin change?",
+    "expected_documents": ["dynamic_programming.md"],
+    "expected_terms": ["Coin Change", "minimum number of coins", "dp[amt]"],
+    "notes": "Should retrieve Coin Change."
   },
   {
-    "id": "stacks_lifo_minimum",
-    "category": "stacks",
-    "question": "how can a stack return the minimum in constant time after pops?",
-    "expected_documents": ["stack-notes.md"],
-    "expected_terms": ["min stack", "current_min", "LIFO", "pairs"],
-    "notes": "Should retrieve Min Stack."
+    "id": "dynamic_programming_lis_previous_indices",
+    "category": "dynamic_programming",
+    "question": "how do previous smaller numbers contribute to longest increasing subsequence?",
+    "expected_documents": ["dynamic_programming.md"],
+    "expected_terms": ["Longest Increasing Subsequence", "previous", "dp[j]"],
+    "notes": "Should retrieve LIS."
   },
   {
-    "id": "stacks_rpn_order",
-    "category": "stacks",
-    "question": "when evaluating postfix math, why does pop order matter for minus and divide?",
-    "expected_documents": ["stack-notes.md"],
-    "expected_terms": ["reverse polish notation", "num2", "num1", "division"],
-    "notes": "Should retrieve RPN evaluation."
+    "id": "dynamic_programming_min_path_sum_grid",
+    "category": "dynamic_programming",
+    "question": "what is the DP state for minimum path sum in a grid?",
+    "expected_documents": ["dynamic_programming.md"],
+    "expected_terms": ["Minimum Path Sum", "grid", "dp[r][c]"],
+    "notes": "Should retrieve Minimum Path Sum."
   },
   {
-    "id": "stacks_next_warmer_day",
-    "category": "stacks",
-    "question": "what pattern answers how many days until a warmer temperature arrives?",
-    "expected_documents": ["stack-notes.md"],
-    "expected_terms": ["daily temperatures", "indices", "warmer", "decreasing"],
-    "notes": "Should retrieve monotonic stack with indices."
+    "id": "dynamic_programming_word_break_prefix",
+    "category": "dynamic_programming",
+    "question": "how do I decide whether a prefix can be split into dictionary words?",
+    "expected_documents": ["dynamic_programming.md"],
+    "expected_terms": ["Word Break", "prefix", "dictionary", "dp"],
+    "notes": "Should retrieve Word Break."
   },
   {
-    "id": "stacks_histogram_boundaries",
-    "category": "stacks",
-    "question": "why does a shorter bar tell me the right boundary for a rectangle?",
-    "expected_documents": ["stack-notes.md"],
-    "expected_terms": ["largest rectangle", "right boundary", "left_boundary", "increasing stack"],
-    "notes": "Should retrieve Largest Rectangle in Histogram."
+    "id": "dynamic_programming_max_product_min_max",
+    "category": "dynamic_programming",
+    "question": "why does maximum product subarray track both current min and current max?",
+    "expected_documents": ["dynamic_programming.md"],
+    "expected_terms": ["Maximum Product Subarray", "max_here", "min_here", "negative"],
+    "notes": "Should retrieve Maximum Product Subarray."
   },
   {
-    "id": "two_pointers_sorted_pair",
-    "category": "two_pointers",
-    "question": "when a sorted array asks for a pair sum, which pointer should move?",
-    "expected_documents": ["two-pointers-notes.md"],
-    "expected_terms": ["sorted", "pair sum", "too small", "too large"],
-    "notes": "Should retrieve sorted two-sum with opposite pointers."
+    "id": "dynamic_programming_house_robber_choice",
+    "category": "dynamic_programming",
+    "question": "what choice is each house asking me to make in house robber?",
+    "expected_documents": ["dynamic_programming.md"],
+    "expected_terms": ["House Robber", "rob", "skip", "dp"],
+    "notes": "Should retrieve House Robber."
   },
   {
-    "id": "two_pointers_3sum_duplicates",
-    "category": "two_pointers",
-    "question": "how do I turn three-sum into repeated two-sum searches without duplicate answers?",
-    "expected_documents": ["two-pointers-notes.md"],
-    "expected_terms": ["3Sum", "fix one", "two pointers", "skip duplicates"],
-    "notes": "Should retrieve 3Sum."
+    "id": "dynamic_programming_unique_paths",
+    "category": "dynamic_programming",
+    "question": "what does each cell depend on in unique paths?",
+    "expected_documents": ["dynamic_programming.md"],
+    "expected_terms": ["Unique Paths", "top", "left", "grid"],
+    "notes": "Should retrieve Unique Paths."
   },
   {
-    "id": "two_pointers_rain_water_limits",
-    "category": "two_pointers",
-    "question": "for trapped water, how do I know which side is safe to process?",
-    "expected_documents": ["two-pointers-notes.md"],
-    "expected_terms": ["left_max", "right_max", "limiting side", "water"],
-    "notes": "Should retrieve Trapping Rain Water."
+    "id": "backtracking_choose_recurse_undo",
+    "category": "backtracking",
+    "question": "what should trigger the choose, recurse, undo pattern?",
+    "expected_documents": ["backtracking-notes.md"],
+    "expected_terms": ["choose -> recurse -> undo", "shared state", "cur.pop"],
+    "notes": "Should retrieve the core backtracking idea."
+  },
+  {
+    "id": "backtracking_include_exclude",
+    "category": "backtracking",
+    "question": "when is backtracking just a take-it-or-skip-it decision at each index?",
+    "expected_documents": ["backtracking-notes.md"],
+    "expected_terms": ["Include / Exclude", "take it or skip it", "Subsets"],
+    "notes": "Should retrieve the include/exclude template."
+  },
+  {
+    "id": "backtracking_for_loop_choices",
+    "category": "backtracking",
+    "question": "what changes when each recursive call chooses the next option from a loop?",
+    "expected_documents": ["backtracking-notes.md"],
+    "expected_terms": ["For-Loop Choices", "choose one next option", "start"],
+    "notes": "Should retrieve the for-loop choices template."
+  },
+  {
+    "id": "backtracking_permutation_order_matters",
+    "category": "backtracking",
+    "question": "how do I know a permutations problem needs used flags instead of a start index?",
+    "expected_documents": ["backtracking-notes.md"],
+    "expected_terms": ["Permutations", "order matters", "unused", "used"],
+    "notes": "Should retrieve permutation template."
+  },
+  {
+    "id": "backtracking_grid_word_search",
+    "category": "backtracking",
+    "question": "why does word search unmark cells after exploring a path?",
+    "expected_documents": ["backtracking-notes.md"],
+    "expected_terms": ["Word Search", "unmark", "current path", "undo"],
+    "notes": "Should retrieve grid backtracking and cleanup."
+  },
+  {
+    "id": "backtracking_duplicate_depth",
+    "category": "backtracking",
+    "question": "how do I skip duplicates without deleting valid branches?",
+    "expected_documents": ["backtracking-notes.md"],
+    "expected_terms": ["Duplicate skipping", "same recursion depth", "Subsets II"],
+    "notes": "Should retrieve duplicate-skipping guidance."
+  },
+  {
+    "id": "backtracking_cleanup_before_return",
+    "category": "backtracking",
+    "question": "what bug happens if I return early before undoing a mutation?",
+    "expected_documents": ["backtracking-notes.md"],
+    "expected_terms": ["Cleanup", "before returning", "mutation", "unmark"],
+    "notes": "Should retrieve cleanup-before-return warning."
+  },
+  {
+    "id": "backtracking_n_queens_constraints",
+    "category": "backtracking",
+    "question": "what sets make N-Queens constraint checks fast?",
+    "expected_documents": ["backtracking-notes.md"],
+    "expected_terms": ["N-Queens", "cols", "pos_diag", "neg_diag"],
+    "notes": "Should retrieve N-Queens constraint-set template."
+  },
+  {
+    "id": "greedy_invariant_trigger",
+    "category": "greedy",
+    "question": "what should I look for before trusting a greedy choice?",
+    "expected_documents": ["greedy-notes.md"],
+    "expected_terms": ["greedy invariant", "safe decision", "right summary"],
+    "notes": "Should retrieve greedy core idea."
+  },
+  {
+    "id": "greedy_max_subarray_harmful_prefix",
+    "category": "greedy",
+    "question": "why does maximum subarray reset after the running sum becomes negative?",
+    "expected_documents": ["greedy-notes.md", "dynamic_programming.md"],
+    "expected_terms": ["Maximum Subarray", "running sum", "negative", "hurts"],
+    "notes": "Both greedy and DP notes discuss Maximum Subarray."
+  },
+  {
+    "id": "greedy_jump_game_farthest",
+    "category": "greedy",
+    "question": "how do I know whether positions are reachable in jump game?",
+    "expected_documents": ["greedy-notes.md", "dynamic_programming.md"],
+    "expected_terms": ["Jump Game", "farthest", "reachable"],
+    "notes": "Should retrieve farthest-reach greedy guidance."
+  },
+  {
+    "id": "greedy_jump_game_two_windows",
+    "category": "greedy",
+    "question": "why does jump game two count a jump only after finishing the current window?",
+    "expected_documents": ["greedy-notes.md"],
+    "expected_terms": ["Jump Game II", "current_end", "farthest", "commit one jump"],
+    "notes": "Should retrieve current-window / next-window pattern."
+  },
+  {
+    "id": "greedy_gas_station_failure",
+    "category": "greedy",
+    "question": "what does it mean when my gas station tank goes negative?",
+    "expected_documents": ["greedy-notes.md"],
+    "expected_terms": ["Gas Station", "tank becomes negative", "reset"],
+    "notes": "Should retrieve reset-after-failure pattern."
+  },
+  {
+    "id": "greedy_partition_labels_boundary",
+    "category": "greedy",
+    "question": "why can't a partition end before every character inside it has appeared for the last time?",
+    "expected_documents": ["greedy-notes.md"],
+    "expected_terms": ["Partition Labels", "last occurrence", "end"],
+    "notes": "Should retrieve boundary tracking."
+  },
+  {
+    "id": "greedy_merge_triplets_filter",
+    "category": "greedy",
+    "question": "why can I throw away a triplet that already exceeds the target?",
+    "expected_documents": ["greedy-notes.md"],
+    "expected_terms": ["Merge Triplets", "exceeds the target", "cannot be undone"],
+    "notes": "Should retrieve filter-useless-candidates pattern."
+  },
+  {
+    "id": "greedy_valid_parenthesis_range",
+    "category": "greedy",
+    "question": "what range of possibilities am I tracking for valid parenthesis string?",
+    "expected_documents": ["greedy-notes.md"],
+    "expected_terms": ["Valid Parenthesis String", "Range of Possible States", "left_min", "left_max"],
+    "notes": "Should retrieve greedy range-of-states pattern."
   }
 ]

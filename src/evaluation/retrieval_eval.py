@@ -22,6 +22,7 @@ METHODS = ("keyword", "semantic", "hybrid")
 FEEDBACK_AWARE_METHOD = "feedback_aware"
 ALL_METHODS = (*METHODS, FEEDBACK_AWARE_METHOD)
 EMBEDDING_REQUIRED_METHODS = {"semantic", "hybrid", FEEDBACK_AWARE_METHOD}
+INSUFFICIENT_CONTEXT_BEHAVIORS = {"insufficient_context", "needs_clarification"}
 
 
 def load_evaluation_questions(path: str | Path) -> list[dict[str, Any]]:
@@ -88,6 +89,52 @@ def load_evaluation_questions(path: str | Path) -> list[dict[str, Any]]:
         )
 
     return questions
+
+
+def load_insufficient_context_examples(path: str | Path) -> list[dict[str, str]]:
+    """Load and validate non-answerable or clarification-needed eval examples."""
+    file_path = Path(path)
+    if not file_path.exists():
+        raise FileNotFoundError(f"Evaluation file does not exist: {file_path}")
+
+    try:
+        data = json.loads(file_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"Evaluation file is not valid JSON: {file_path}") from exc
+
+    if not isinstance(data, list) or not data:
+        raise ValueError("Evaluation JSON must contain a non-empty list of examples.")
+
+    examples: list[dict[str, str]] = []
+    for index, item in enumerate(data, start=1):
+        if not isinstance(item, dict):
+            raise ValueError(f"Evaluation item {index} must be an object.")
+
+        item_id = item.get("id", f"example_{index}")
+        question = item.get("question")
+        expected_behavior = item.get("expected_behavior")
+
+        if not isinstance(item_id, str) or not item_id.strip():
+            raise ValueError(f"Evaluation item {index} needs a non-empty id.")
+        if not isinstance(question, str) or not question.strip():
+            raise ValueError(f"Evaluation item {index} needs a non-empty question.")
+        if expected_behavior not in INSUFFICIENT_CONTEXT_BEHAVIORS:
+            valid = ", ".join(sorted(INSUFFICIENT_CONTEXT_BEHAVIORS))
+            raise ValueError(
+                f"Evaluation item {index} has invalid expected_behavior. "
+                f"Valid values: {valid}."
+            )
+
+        examples.append(
+            {
+                "id": item_id.strip(),
+                "question": question.strip(),
+                "expected_behavior": str(expected_behavior).strip(),
+                "notes": str(item.get("notes", "")).strip(),
+            }
+        )
+
+    return examples
 
 
 def parse_methods(methods: str | Iterable[str] | None) -> list[str]:

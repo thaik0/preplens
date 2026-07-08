@@ -6,6 +6,7 @@ import pytest
 from src.evaluation.retrieval_eval import (
     calculate_method_metrics,
     format_failure_report,
+    load_insufficient_context_examples,
     load_evaluation_questions,
     rank_first_hit,
     score_first_hit_rank,
@@ -56,6 +57,68 @@ def test_load_evaluation_questions_rejects_items_without_expected_documents(
 
     with pytest.raises(ValueError, match="expected_documents"):
         load_evaluation_questions(eval_path)
+
+
+def test_load_insufficient_context_examples_accepts_expected_behaviors(
+    tmp_path: Path,
+) -> None:
+    eval_path = tmp_path / "insufficient_context.json"
+    eval_path.write_text(
+        json.dumps(
+            [
+                {
+                    "id": "vague_help",
+                    "question": "help",
+                    "expected_behavior": "insufficient_context",
+                    "notes": "No concrete topic.",
+                },
+                {
+                    "id": "topic_dp",
+                    "question": "DP is impossible",
+                    "expected_behavior": "needs_clarification",
+                },
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    examples = load_insufficient_context_examples(eval_path)
+
+    assert examples == [
+        {
+            "id": "vague_help",
+            "question": "help",
+            "expected_behavior": "insufficient_context",
+            "notes": "No concrete topic.",
+        },
+        {
+            "id": "topic_dp",
+            "question": "DP is impossible",
+            "expected_behavior": "needs_clarification",
+            "notes": "",
+        },
+    ]
+
+
+def test_load_insufficient_context_examples_rejects_unknown_behavior(
+    tmp_path: Path,
+) -> None:
+    eval_path = tmp_path / "bad_insufficient_context.json"
+    eval_path.write_text(
+        json.dumps(
+            [
+                {
+                    "id": "bad",
+                    "question": "help",
+                    "expected_behavior": "answer_from_sources",
+                }
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="expected_behavior"):
+        load_insufficient_context_examples(eval_path)
 
 
 def test_rank_first_hit_uses_expected_document_names() -> None:
