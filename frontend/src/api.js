@@ -1,13 +1,18 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
 
 async function request(path, options = {}) {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    headers: {
-      "Content-Type": "application/json",
-      ...(options.headers || {}),
-    },
-    ...options,
-  });
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      headers: {
+        "Content-Type": "application/json",
+        ...(options.headers || {}),
+      },
+      ...options,
+    });
+  } catch {
+    throw new Error("Could not reach the PrepLens backend.");
+  }
 
   let body = null;
   const contentType = response.headers.get("content-type") || "";
@@ -17,7 +22,15 @@ async function request(path, options = {}) {
 
   if (!response.ok) {
     const detail = body?.detail;
-    const message = detail?.message || detail?.error || response.statusText;
+    const validationMessage = Array.isArray(detail)
+      ? detail.map((item) => item.msg).join(" ")
+      : "";
+    const message =
+      detail?.message ||
+      detail?.error ||
+      validationMessage ||
+      body?.message ||
+      response.statusText;
     throw new Error(message);
   }
 

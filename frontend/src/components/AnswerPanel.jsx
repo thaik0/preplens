@@ -1,6 +1,12 @@
 import React from "react";
 import SourcesList from "./SourcesList";
 
+function hasInsufficientSourceSignal(answer) {
+  return /not enough|insufficient|do not have enough|don't have enough/i.test(
+    answer || "",
+  );
+}
+
 export default function AnswerPanel({ result }) {
   if (!result) {
     return (
@@ -11,6 +17,9 @@ export default function AnswerPanel({ result }) {
     );
   }
 
+  const answer = result.answer || "";
+  const isInsufficient = hasInsufficientSourceSignal(answer);
+
   return (
     <section className="answer-panel">
       <div className="answer-header">
@@ -18,11 +27,11 @@ export default function AnswerPanel({ result }) {
           <h2>Answer</h2>
           <p>{result.question}</p>
         </div>
-        <span>Query #{result.query_id ?? "unsaved"}</span>
+        <span className="query-id">Query #{result.query_id ?? "unsaved"}</span>
       </div>
 
-      <div className="answer-text">
-        {result.answer || "No answer was generated for this question."}
+      <div className={isInsufficient ? "answer-text answer-note" : "answer-text"}>
+        {answer || "No answer was generated for this question."}
       </div>
 
       <SourcesList sources={result.sources || []} queryId={result.query_id} />

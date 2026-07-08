@@ -8,6 +8,10 @@ function formatScore(score) {
   return score.toFixed(3);
 }
 
+function getScore(source) {
+  return source.hybrid_score ?? source.score ?? source.semantic_score ?? null;
+}
+
 export default function SourcesList({ sources, queryId }) {
   if (!sources.length) {
     return <p className="muted">No sources were returned.</p>;
@@ -17,22 +21,31 @@ export default function SourcesList({ sources, queryId }) {
     <section className="sources-section">
       <h3>Retrieved Sources</h3>
       <div className="source-list">
-        {sources.map((source) => {
-          const score = formatScore(source.hybrid_score);
+        {sources.map((source, index) => {
+          const sourceNumber = source.rank ?? index + 1;
+          const score = formatScore(getScore(source));
           return (
-            <article className="source-card" key={`${source.chunk_id}-${source.rank}`}>
-              <div className="source-meta">
-                <strong>
-                  {source.rank ? `#${source.rank} ` : ""}
-                  {source.document_name || "Unknown document"}
-                </strong>
-                <span>Chunk {source.chunk_index ?? source.chunk_id}</span>
+            <article
+              className="source-card"
+              key={`${source.chunk_id}-${sourceNumber}`}
+            >
+              <div className="source-card-header">
+                <span className="source-number">#{sourceNumber}</span>
+                <div className="source-title">
+                  <strong>{source.document_name || "Unknown document"}</strong>
+                  <span>
+                    Chunk index {source.chunk_index ?? "n/a"}
+                    {source.chunk_id ? ` · Chunk ID ${source.chunk_id}` : ""}
+                  </span>
+                </div>
               </div>
 
-              <p>{source.preview || source.text || "No preview available."}</p>
+              <p className="source-preview">
+                {source.preview || source.text || "No preview available."}
+              </p>
 
               <div className="source-footer">
-                {score && <span>Hybrid score {score}</span>}
+                {score && <span>Score {score}</span>}
                 {source.was_cited && <span>Cited</span>}
                 {source.feedback && <span>Feedback: {source.feedback}</span>}
               </div>

@@ -9,20 +9,26 @@ const FEEDBACK_OPTIONS = [
 
 export default function FeedbackButtons({ queryId, chunkId }) {
   const [status, setStatus] = useState("");
+  const [statusType, setStatusType] = useState("");
+  const [savedType, setSavedType] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function handleFeedback(feedbackType) {
-    if (!queryId || !chunkId || isSubmitting) {
+    if (!queryId || !chunkId || isSubmitting || savedType === feedbackType) {
       return;
     }
 
     setIsSubmitting(true);
     setStatus("");
+    setStatusType("");
     try {
       await submitFeedback(queryId, chunkId, feedbackType, "");
-      setStatus("Saved");
+      setSavedType(feedbackType);
+      setStatus("Feedback saved");
+      setStatusType("success");
     } catch (err) {
       setStatus(err.message || "Could not save feedback");
+      setStatusType("error");
     } finally {
       setIsSubmitting(false);
     }
@@ -35,12 +41,12 @@ export default function FeedbackButtons({ queryId, chunkId }) {
           key={option.value}
           type="button"
           onClick={() => handleFeedback(option.value)}
-          disabled={!queryId || isSubmitting}
+          disabled={!queryId || isSubmitting || savedType === option.value}
         >
           {option.label}
         </button>
       ))}
-      {status && <span>{status}</span>}
+      {status && <span className={`feedback-status ${statusType}`}>{status}</span>}
     </div>
   );
 }

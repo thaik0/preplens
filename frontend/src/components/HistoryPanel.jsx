@@ -3,6 +3,7 @@ import React from "react";
 export default function HistoryPanel({
   history,
   isLoading,
+  loadingQueryId,
   onSelect,
   selectedQueryId,
 }) {
@@ -24,10 +25,13 @@ export default function HistoryPanel({
             key={item.id}
             type="button"
             onClick={() => onSelect(item.id)}
+            disabled={loadingQueryId === item.id}
           >
             <span>#{item.id}</span>
             <strong>{item.preview || item.query_text}</strong>
-            <small>{item.created_at}</small>
+            <small>
+              {loadingQueryId === item.id ? "Loading query..." : item.created_at}
+            </small>
           </button>
         ))}
       </div>
