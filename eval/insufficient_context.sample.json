@@ -1,0 +1,164 @@
+[
+  {
+    "id": "vague_this_is_hard",
+    "question": "this is so hard",
+    "expected_behavior": "insufficient_context",
+    "notes": "No concrete topic or source target."
+  },
+  {
+    "id": "vague_im_stuck",
+    "question": "I'm stuck",
+    "expected_behavior": "insufficient_context",
+    "notes": "Emotional signal without a topic or problem context."
+  },
+  {
+    "id": "vague_dont_get_it",
+    "question": "I don't get it",
+    "expected_behavior": "insufficient_context",
+    "notes": "Pronoun-only reference with no recoverable source target."
+  },
+  {
+    "id": "vague_bad_at_this",
+    "question": "why am I bad at this",
+    "expected_behavior": "insufficient_context",
+    "notes": "Self-critical input with no retrieval target."
+  },
+  {
+    "id": "vague_tell_answer",
+    "question": "can you just tell me the answer",
+    "expected_behavior": "insufficient_context",
+    "notes": "No problem statement or topic to ground an answer."
+  },
+  {
+    "id": "vague_help",
+    "question": "help",
+    "expected_behavior": "insufficient_context",
+    "notes": "Too short and underspecified."
+  },
+  {
+    "id": "vague_what_now",
+    "question": "what do I do now",
+    "expected_behavior": "insufficient_context",
+    "notes": "No concrete topic, code, or note target."
+  },
+  {
+    "id": "vague_problem_no_sense",
+    "question": "this problem makes no sense",
+    "expected_behavior": "insufficient_context",
+    "notes": "Frustration without the actual problem or topic."
+  },
+  {
+    "id": "vague_panicking",
+    "question": "I'm panicking",
+    "expected_behavior": "insufficient_context",
+    "notes": "Emotional support may be appropriate, but retrieval grounding is not."
+  },
+  {
+    "id": "vague_understand_nothing",
+    "question": "I don't understand anything",
+    "expected_behavior": "insufficient_context",
+    "notes": "No source target; should ask what topic or problem to focus on."
+  },
+  {
+    "id": "vague_solve_for_me",
+    "question": "can you solve it for me",
+    "expected_behavior": "insufficient_context",
+    "notes": "Missing the referenced problem."
+  },
+  {
+    "id": "vague_give_code",
+    "question": "give me the code",
+    "expected_behavior": "insufficient_context",
+    "notes": "No problem statement, language, or topic."
+  },
+  {
+    "id": "vague_whats_the_trick",
+    "question": "what's the trick",
+    "expected_behavior": "insufficient_context",
+    "notes": "No topic or problem details."
+  },
+  {
+    "id": "vague_keep_failing",
+    "question": "I keep failing",
+    "expected_behavior": "insufficient_context",
+    "notes": "No concrete algorithm area or source target."
+  },
+  {
+    "id": "vague_my_solution_wrong",
+    "question": "why is my solution wrong",
+    "expected_behavior": "insufficient_context",
+    "notes": "No solution, problem, or topic included."
+  },
+  {
+    "id": "vague_i_am_confused",
+    "question": "I'm confused",
+    "expected_behavior": "insufficient_context",
+    "notes": "Needs a topic or problem before retrieval can be meaningful."
+  },
+  {
+    "id": "vague_exam_tomorrow",
+    "question": "my interview is tomorrow and I don't know what to do",
+    "expected_behavior": "insufficient_context",
+    "notes": "High-level anxiety without a retrieval target."
+  },
+  {
+    "id": "vague_just_explain",
+    "question": "just explain it simply",
+    "expected_behavior": "insufficient_context",
+    "notes": "No referent for 'it'."
+  },
+  {
+    "id": "topic_graphs_hate",
+    "question": "I hate graph problems",
+    "expected_behavior": "needs_clarification",
+    "notes": "Topic-bearing but too broad; should ask which graph pattern or problem."
+  },
+  {
+    "id": "topic_dp_impossible",
+    "question": "DP is impossible",
+    "expected_behavior": "needs_clarification",
+    "notes": "Topic-bearing but too broad; should ask what DP concept or problem is blocking them."
+  },
+  {
+    "id": "topic_linked_lists_confusing",
+    "question": "linked lists are confusing",
+    "expected_behavior": "needs_clarification",
+    "notes": "Topic-bearing but not specific enough for confident source-grounded answer."
+  },
+  {
+    "id": "topic_stacks_no_sense",
+    "question": "stacks make no sense",
+    "expected_behavior": "needs_clarification",
+    "notes": "Topic-bearing but should clarify normal stack vs monotonic stack."
+  },
+  {
+    "id": "topic_binary_search_stuck",
+    "question": "binary search keeps breaking my brain",
+    "expected_behavior": "needs_clarification",
+    "notes": "Topic-bearing but needs clarification on exact search, first true, or answer-space search."
+  },
+  {
+    "id": "topic_sliding_window_bad",
+    "question": "sliding window is awful",
+    "expected_behavior": "needs_clarification",
+    "notes": "Topic-bearing but should ask which window type or bug."
+  },
+  {
+    "id": "topic_arrays_lost",
+    "question": "arrays and hashing are all the same to me",
+    "expected_behavior": "needs_clarification",
+    "notes": "Topic-bearing but broad; should ask whether lookup, counting, grouping, or prefix/suffix is the issue."
+  },
+  {
+    "id": "topic_two_pointers_confused",
+    "question": "two pointers are confusing",
+    "expected_behavior": "needs_clarification",
+    "notes": "Topic-bearing but should clarify sorted pair, boundary, 3Sum, or water pattern."
+  },
+  {
+    "id": "topic_advanced_graphs_lost",
+    "question": "advanced graphs are too much",
+    "expected_behavior": "needs_clarification",
+    "notes": "Topic-bearing but broad; should clarify shortest path, MST, topo sort, or edge-using DFS."
+  }
+]
