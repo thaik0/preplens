@@ -40,6 +40,10 @@ npm install
 npm run dev
 ```
 
+The local API defaults to `http://127.0.0.1:8000`, and Vite serves the
+frontend at `http://localhost:5173`. Set `VITE_API_BASE_URL` before
+`npm run dev` to point the frontend at a different API base URL.
+
 Open:
 
 ```text
@@ -103,7 +107,6 @@ python3 -m pytest
 - no PDF ingestion yet
 - no pgvector or vector database yet
 - no Alembic migrations yet
-- frontend is a demo flow, not a polished app
 - source-grounded answers depend on the notes containing enough information
 
 ## Roadmap

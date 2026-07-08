@@ -27,6 +27,7 @@ function App() {
   const [health, setHealth] = useState("checking");
   const [isAsking, setIsAsking] = useState(false);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
+  const [loadingQueryId, setLoadingQueryId] = useState(null);
   const [error, setError] = useState("");
 
   async function refreshHistory() {
@@ -68,17 +69,27 @@ function App() {
 
   async function handleSelectHistory(queryId) {
     setError("");
+    setLoadingQueryId(queryId);
     try {
       const detail = await getQueryDetail(queryId);
       setResult(normalizeQueryDetail(detail));
     } catch (err) {
       setError(err.message || "Could not load that query.");
+    } finally {
+      setLoadingQueryId(null);
     }
   }
 
+  const healthLabel =
+    health === "online"
+      ? "Backend connected"
+      : health === "offline"
+        ? "Backend unavailable"
+        : "Checking backend";
+
   return (
     <main className="app-shell">
-      <section className="hero">
+      <header className="app-header">
         <div>
           <h1>PrepLens</h1>
           <p>
@@ -86,15 +97,19 @@ function App() {
             study notes questions and checking the retrieved evidence.
           </p>
         </div>
-        <span className={`status-pill status-${health}`}>API {health}</span>
-      </section>
+        <span className={`status-pill status-${health}`}>{healthLabel}</span>
+      </header>
 
       <div className="app-layout">
         <section className="workspace">
           <AskPanel onAsk={handleAsk} isLoading={isAsking} />
 
           {error && <div className="error-banner">{error}</div>}
-          {isAsking && <div className="loading-banner">Retrieving sources and drafting an answer...</div>}
+          {isAsking && (
+            <div className="loading-banner">
+              Retrieving sources and drafting a grounded answer...
+            </div>
+          )}
 
           <AnswerPanel result={result} />
         </section>
@@ -102,6 +117,7 @@ function App() {
         <HistoryPanel
           history={history}
           isLoading={isLoadingHistory}
+          loadingQueryId={loadingQueryId}
           onSelect={handleSelectHistory}
           selectedQueryId={result?.query_id}
         />
