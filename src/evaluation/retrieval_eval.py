@@ -2,25 +2,30 @@
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 
-from src.db import (
-    get_all_chunks,
-    get_chunks_without_embeddings,
-    get_query_embeddings,
+from src.database.access import (
+    list_all_chunks,
+    list_chunks_missing_embeddings,
+    list_query_embeddings,
 )
-from src.retrieval.embeddings import EMBEDDING_MODEL, semantic_search
-from src.retrieval.feedback_aware import feedback_search
-from src.retrieval.hybrid import hybrid_search
-from src.retrieval.keyword import score_chunks
+from src.retrieval.embeddings import EMBEDDING_MODEL
+from src.services.search_service import (
+    feedback_chunk_search,
+    hybrid_chunk_search,
+    keyword_search,
+    semantic_chunk_search,
+)
 
 
 METHODS = ("keyword", "semantic", "hybrid")
 FEEDBACK_AWARE_METHOD = "feedback_aware"
+ALL_METHODS = (*METHODS, FEEDBACK_AWARE_METHOD)
+EMBEDDING_REQUIRED_METHODS = {"semantic", "hybrid", FEEDBACK_AWARE_METHOD}
 
 
 def load_evaluation_questions(path: str | Path) -> list[dict[str, Any]]:
-    """Load and validate a hand-labeled JSON evaluation dataset."""
+    """Load and validate a hand-labeled JSON retrieval evaluation dataset."""
     file_path = Path(path)
     if not file_path.exists():
         raise FileNotFoundError(f"Evaluation file does not exist: {file_path}")
@@ -38,218 +43,373 @@ def load_evaluation_questions(path: str | Path) -> list[dict[str, Any]]:
         if not isinstance(item, dict):
             raise ValueError(f"Evaluation item {index} must be an object.")
 
+        item_id = item.get("id", f"question_{index}")
         question = item.get("question")
-        relevant_chunk_ids = item.get("relevant_chunk_ids")
+        expected_documents = item.get("expected_documents", [])
+        expected_terms = item.get("expected_terms", [])
+        expected_chunk_ids = item.get("relevant_chunk_ids", [])
+
+        if not isinstance(item_id, str) or not item_id.strip():
+            raise ValueError(f"Evaluation item {index} needs a non-empty id.")
         if not isinstance(question, str) or not question.strip():
             raise ValueError(f"Evaluation item {index} needs a non-empty question.")
-        if not isinstance(relevant_chunk_ids, list) or not relevant_chunk_ids:
+        if not isinstance(expected_documents, list) or not all(
+            isinstance(document, str) and document.strip()
+            for document in expected_documents
+        ):
             raise ValueError(
-                f"Evaluation item {index} needs at least one relevant_chunk_id."
+                f"Evaluation item {index} has invalid expected_documents."
             )
-        if not all(
+        if not isinstance(expected_terms, list) or not all(
+            isinstance(term, str) and term.strip() for term in expected_terms
+        ):
+            raise ValueError(f"Evaluation item {index} has invalid expected_terms.")
+        if not isinstance(expected_chunk_ids, list) or not all(
             isinstance(chunk_id, int) and not isinstance(chunk_id, bool) and chunk_id > 0
-            for chunk_id in relevant_chunk_ids
+            for chunk_id in expected_chunk_ids
         ):
             raise ValueError(
                 f"Evaluation item {index} has invalid relevant_chunk_ids."
             )
+        if not expected_documents and not expected_chunk_ids:
+            raise ValueError(
+                f"Evaluation item {index} needs expected_documents."
+            )
 
         questions.append(
             {
-                "question": question,
-                "relevant_chunk_ids": relevant_chunk_ids,
-                "notes": item.get("notes", ""),
+                "id": item_id.strip(),
+                "question": question.strip(),
+                "expected_documents": [document.strip() for document in expected_documents],
+                "expected_terms": [term.strip() for term in expected_terms],
+                "expected_chunk_ids": expected_chunk_ids,
+                "notes": str(item.get("notes", "")).strip(),
             }
         )
 
     return questions
 
 
+def parse_methods(methods: str | Iterable[str] | None) -> list[str]:
+    """Normalize a comma-separated or iterable method selection."""
+    if methods is None:
+        return list(METHODS)
+
+    if isinstance(methods, str):
+        selected = [method.strip() for method in methods.split(",") if method.strip()]
+    else:
+        selected = [str(method).strip() for method in methods if str(method).strip()]
+
+    if not selected:
+        raise ValueError("At least one retrieval method must be selected.")
+
+    unknown_methods = sorted(set(selected) - set(ALL_METHODS))
+    if unknown_methods:
+        valid_methods = ", ".join(ALL_METHODS)
+        raise ValueError(
+            f"Unknown retrieval method(s): {', '.join(unknown_methods)}. "
+            f"Valid methods: {valid_methods}."
+        )
+
+    ordered_unique_methods = []
+    for method in selected:
+        if method not in ordered_unique_methods:
+            ordered_unique_methods.append(method)
+    return ordered_unique_methods
+
+
 def ensure_embeddings_available() -> None:
-    """Require complete embedding coverage before semantic comparisons begin."""
-    missing_chunks = get_chunks_without_embeddings(None, EMBEDDING_MODEL)
+    """Require complete chunk embedding coverage before semantic comparisons."""
+    missing_chunks = list_chunks_missing_embeddings(EMBEDDING_MODEL)
 
     if missing_chunks:
         raise RuntimeError(
-            f"Embeddings are missing for {len(missing_chunks)} chunks. "
-            "Run: python3 main.py embed-chunks"
+            "Embeddings are missing. Run python3 main.py embed-chunks first."
         )
 
 
 def ensure_query_embeddings_available() -> None:
     """Require logged query embeddings before feedback-aware evaluation."""
-    query_embeddings = get_query_embeddings(None, EMBEDDING_MODEL)
+    query_embeddings = list_query_embeddings(EMBEDDING_MODEL)
 
     if not query_embeddings:
         raise RuntimeError(
-            "No query embeddings found. Run: python3 main.py embed-queries"
+            "No query embeddings found. Run python3 main.py embed-queries"
         )
 
 
-def rank_first_relevant(
-    ranked_chunk_ids: list[int], relevant_chunk_ids: set[int]
+def _result_document_name(result: dict[str, Any]) -> str:
+    return str(result.get("document_name", result.get("filename", "")))
+
+
+def rank_first_hit(
+    ranked_results: list[dict[str, Any]],
+    expected_documents: Iterable[str],
+    expected_chunk_ids: Iterable[int] | None = None,
 ) -> int | None:
-    """Return the 1-based rank of the first relevant retrieved chunk."""
-    return next(
-        (
-            rank
-            for rank, chunk_id in enumerate(ranked_chunk_ids, start=1)
-            if chunk_id in relevant_chunk_ids
-        ),
-        None,
-    )
+    """Return the 1-based rank of the first expected document or chunk hit."""
+    expected_document_set = set(expected_documents)
+    expected_chunk_id_set = set(expected_chunk_ids or [])
+
+    for rank, result in enumerate(ranked_results, start=1):
+        document_hit = (
+            bool(expected_document_set)
+            and _result_document_name(result) in expected_document_set
+        )
+        chunk_hit = (
+            bool(expected_chunk_id_set)
+            and int(result.get("chunk_id", -1)) in expected_chunk_id_set
+        )
+        if document_hit or chunk_hit:
+            return rank
+
+    return None
 
 
-def score_ranking(
-    ranked_chunk_ids: list[int], relevant_chunk_ids: set[int]
-) -> dict[str, float]:
-    """Calculate top-1, top-3, top-5, and reciprocal-rank metrics.
-
-    Top-k recall tests whether any labeled chunk appears in the first k results.
-    MRR rewards putting the first relevant chunk nearer the top of the ranking.
-    """
-    first_relevant_rank = rank_first_relevant(ranked_chunk_ids, relevant_chunk_ids)
+def score_first_hit_rank(first_hit_rank: int | None) -> dict[str, float]:
+    """Calculate top-k and reciprocal-rank metrics from one first-hit rank."""
     return {
-        "top_1_accuracy": 1.0 if first_relevant_rank == 1 else 0.0,
+        "top_1_accuracy": 1.0 if first_hit_rank == 1 else 0.0,
         "top_3_recall": 1.0
-        if first_relevant_rank is not None and first_relevant_rank <= 3
+        if first_hit_rank is not None and first_hit_rank <= 3
         else 0.0,
         "top_5_recall": 1.0
-        if first_relevant_rank is not None and first_relevant_rank <= 5
+        if first_hit_rank is not None and first_hit_rank <= 5
         else 0.0,
-        "mean_reciprocal_rank": 1.0 / first_relevant_rank
-        if first_relevant_rank is not None
-        else 0.0,
+        "mrr": 1.0 / first_hit_rank if first_hit_rank is not None else 0.0,
     }
+
+
+def expected_terms_hit(
+    ranked_results: list[dict[str, Any]], expected_terms: Iterable[str]
+) -> bool:
+    """Return whether any expected term appears in retrieved text or previews."""
+    terms = [term.lower() for term in expected_terms]
+    if not terms:
+        return False
+
+    retrieved_text = " ".join(
+        f"{result.get('preview', '')} {result.get('text', '')}".lower()
+        for result in ranked_results
+    )
+    return any(term in retrieved_text for term in terms)
+
+
+def summarize_result(result: dict[str, Any]) -> str:
+    """Format one retrieved result as document#chunk for compact reports."""
+    document_name = _result_document_name(result) or "unknown"
+    chunk_index = result.get("chunk_index", "?")
+    return f"{document_name}#{chunk_index}"
+
+
+def calculate_method_metrics(
+    questions: list[dict[str, Any]],
+    ranked_results_by_question_id: dict[str, list[dict[str, Any]]],
+    top_k: int = 5,
+) -> dict[str, Any]:
+    """Calculate aggregate retrieval metrics and first-rank failures."""
+    if not questions:
+        raise ValueError("At least one evaluation question is required.")
+    if top_k < 5:
+        raise ValueError("top_k must be at least 5 to calculate top_5_recall.")
+
+    totals = {
+        "top_1_accuracy": 0.0,
+        "top_3_recall": 0.0,
+        "top_5_recall": 0.0,
+        "mrr": 0.0,
+    }
+    failures = []
+    per_question = []
+    expected_terms_count = 0
+    expected_terms_hits = 0
+
+    for item in questions:
+        question_id = str(item["id"])
+        ranked_results = ranked_results_by_question_id.get(question_id, [])[:top_k]
+        first_hit_rank = rank_first_hit(
+            ranked_results,
+            item.get("expected_documents", []),
+            item.get("expected_chunk_ids", []),
+        )
+        scores = score_first_hit_rank(first_hit_rank)
+        for metric, value in scores.items():
+            totals[metric] += value
+
+        term_hit = None
+        if item.get("expected_terms"):
+            expected_terms_count += 1
+            term_hit = expected_terms_hit(ranked_results, item["expected_terms"])
+            expected_terms_hits += 1 if term_hit else 0
+
+        detail = {
+            "id": question_id,
+            "question": item["question"],
+            "expected_documents": item.get("expected_documents", []),
+            "expected_chunk_ids": item.get("expected_chunk_ids", []),
+            "expected_terms": item.get("expected_terms", []),
+            "expected_terms_hit": term_hit,
+            "top_results": [summarize_result(result) for result in ranked_results],
+            "first_hit_rank": first_hit_rank,
+        }
+        per_question.append(detail)
+
+        if first_hit_rank != 1:
+            failures.append(detail)
+
+    question_count = len(questions)
+    metrics: dict[str, Any] = {
+        "total_questions": question_count,
+        "top_1_accuracy": totals["top_1_accuracy"] / question_count,
+        "top_3_recall": totals["top_3_recall"] / question_count,
+        "top_5_recall": totals["top_5_recall"] / question_count,
+        "mrr": totals["mrr"] / question_count,
+        "failures": failures,
+        "per_question": per_question,
+    }
+    if expected_terms_count:
+        metrics["expected_terms_hit_rate"] = (
+            expected_terms_hits / expected_terms_count
+        )
+    return metrics
+
+
+def format_failure_report(failures: list[dict[str, Any]]) -> str:
+    """Render compact, human-readable failure details."""
+    if not failures:
+        return "Failures: none"
+
+    lines = ["Failures:"]
+    for failure in failures:
+        expected_documents = failure.get("expected_documents", [])
+        expected_chunk_ids = failure.get("expected_chunk_ids", [])
+        if expected_documents:
+            expected = ", ".join(str(document) for document in expected_documents)
+        else:
+            expected = "chunk " + ", ".join(str(chunk_id) for chunk_id in expected_chunk_ids)
+
+        top_results = ", ".join(failure.get("top_results", [])) or "none"
+        first_hit_rank = failure.get("first_hit_rank")
+        rank_text = str(first_hit_rank) if first_hit_rank is not None else "missed"
+
+        lines.extend(
+            [
+                f"- {failure['id']}",
+                f"  question: {failure['question']}",
+                f"  expected: {expected}",
+                f"  top results: {top_results}",
+                f"  first hit rank: {rank_text}",
+            ]
+        )
+        if failure.get("expected_terms"):
+            term_text = "yes" if failure.get("expected_terms_hit") else "no"
+            lines.append(f"  expected terms found: {term_text}")
+
+    return "\n".join(lines)
+
+
+def _run_method(
+    method: str,
+    question: str,
+    top_k: int,
+    alpha: float,
+    candidate_k: int,
+    similarity_threshold: float,
+    gamma: float,
+) -> list[dict[str, Any]]:
+    if method == "keyword":
+        return keyword_search(question, limit=top_k)["results"]
+    if method == "semantic":
+        return semantic_chunk_search(question, limit=top_k)["results"]
+    if method == "hybrid":
+        return hybrid_chunk_search(question, alpha=alpha, limit=top_k)["results"]
+    if method == FEEDBACK_AWARE_METHOD:
+        return feedback_chunk_search(
+            question,
+            top_k=top_k,
+            candidate_k=candidate_k,
+            alpha=alpha,
+            similarity_threshold=similarity_threshold,
+            gamma=gamma,
+        )["results"]
+    raise ValueError(f"Unknown retrieval method: {method}")
 
 
 def evaluate_retrieval(
     evaluation_path: str | Path,
     alpha: float = 0.5,
     top_k: int = 5,
+    methods: str | Iterable[str] | None = None,
     include_feedback: bool = False,
     candidate_k: int = 20,
     similarity_threshold: float = 0.65,
     gamma: float = 0.20,
     verbose: bool = False,
 ) -> dict[str, Any]:
-    """Compare retrieval methods against the labeled evaluation questions."""
+    """Compare retrieval methods against hand-labeled evaluation questions."""
     if not 0.0 <= alpha <= 1.0:
         raise ValueError("alpha must be between 0.0 and 1.0.")
     if top_k < 5:
         raise ValueError("top_k must be at least 5 to calculate top_5_recall.")
     if candidate_k < top_k:
         raise ValueError("candidate_k must be greater than or equal to top_k.")
+    if not 0.0 <= similarity_threshold <= 1.0:
+        raise ValueError("similarity_threshold must be between 0.0 and 1.0.")
+    if gamma < 0:
+        raise ValueError("gamma must be greater than or equal to 0.")
+
+    selected_methods = parse_methods(methods)
+    if include_feedback and FEEDBACK_AWARE_METHOD not in selected_methods:
+        selected_methods.append(FEEDBACK_AWARE_METHOD)
 
     questions = load_evaluation_questions(evaluation_path)
-    # Hand-labeled relevant chunks provide a fixed target, allowing retrieval
-    # quality to be measured before changing the system with a reranker.
-    chunks = get_all_chunks(None)
-
+    chunks = list_all_chunks()
     if not chunks:
         raise ValueError("No chunks found. Run: python3 main.py ingest notes/")
 
     available_chunk_ids = {int(chunk["id"]) for chunk in chunks}
     for index, question in enumerate(questions, start=1):
-        unknown_chunk_ids = set(question["relevant_chunk_ids"]) - available_chunk_ids
+        unknown_chunk_ids = set(question.get("expected_chunk_ids", [])) - available_chunk_ids
         if unknown_chunk_ids:
             unknown_ids = ", ".join(str(chunk_id) for chunk_id in sorted(unknown_chunk_ids))
             raise ValueError(
                 f"Evaluation item {index} refers to unknown chunk IDs: {unknown_ids}."
             )
 
-    methods = list(METHODS)
-    if include_feedback:
-        # Feedback-aware retrieval changes rankings based on past labels, so it
-        # needs its own evaluation beside keyword, semantic, and hybrid.
+    if set(selected_methods) & EMBEDDING_REQUIRED_METHODS:
+        ensure_embeddings_available()
+    if FEEDBACK_AWARE_METHOD in selected_methods:
         ensure_query_embeddings_available()
-        methods.append(FEEDBACK_AWARE_METHOD)
-    ensure_embeddings_available()
 
-    totals = {
-        method: {
-            "top_1_accuracy": 0.0,
-            "top_3_recall": 0.0,
-            "top_5_recall": 0.0,
-            "mean_reciprocal_rank": 0.0,
-        }
-        for method in methods
+    report: dict[str, Any] = {
+        "question_count": len(questions),
+        "methods": selected_methods,
+        "alpha": alpha,
+        "top_k": top_k,
+        "include_feedback": FEEDBACK_AWARE_METHOD in selected_methods,
+        "verbose": verbose,
     }
-    per_question_details = []
-    feedback_labels_used = 0
 
-    for item in questions:
-        question = str(item["question"])
-        relevant_chunk_ids = set(item["relevant_chunk_ids"])
-        rankings = {
-            "keyword": [
-                int(result["chunk_id"])
-                for result in score_chunks(question, chunks, limit=top_k)
-            ],
-            "semantic": [
-                int(result["chunk_id"])
-                for result in semantic_search(question, limit=top_k)
-            ],
-            "hybrid": [
-                int(result["chunk_id"])
-                for result in hybrid_search(question, alpha=alpha, limit=top_k)
-            ],
+    for method in selected_methods:
+        ranked_results_by_question_id = {
+            item["id"]: _run_method(
+                method,
+                str(item["question"]),
+                top_k,
+                alpha,
+                candidate_k,
+                similarity_threshold,
+                gamma,
+            )
+            for item in questions
         }
+        method_metrics = calculate_method_metrics(
+            questions,
+            ranked_results_by_question_id,
+            top_k=top_k,
+        )
+        if not verbose:
+            method_metrics.pop("per_question", None)
+        report[method] = method_metrics
 
-        if include_feedback:
-            feedback_report = feedback_search(
-                question,
-                top_k=top_k,
-                candidate_k=candidate_k,
-                alpha=alpha,
-                similarity_threshold=similarity_threshold,
-                gamma=gamma,
-            )
-            feedback_results = feedback_report["results"]
-            feedback_diagnostics = feedback_report["diagnostics"]
-            if not isinstance(feedback_results, list) or not isinstance(
-                feedback_diagnostics, dict
-            ):
-                raise RuntimeError("Feedback-aware evaluation returned invalid data.")
-
-            rankings[FEEDBACK_AWARE_METHOD] = [
-                int(result["chunk_id"]) for result in feedback_results
-            ]
-            feedback_labels_used += int(feedback_diagnostics["feedback_labels_used"])
-
-        for method, ranked_chunk_ids in rankings.items():
-            scores = score_ranking(ranked_chunk_ids, relevant_chunk_ids)
-            for metric, score in scores.items():
-                totals[method][metric] += score
-
-        if verbose:
-            per_question_details.append(
-                {
-                    "question": question,
-                    "relevant_chunk_ids": sorted(relevant_chunk_ids),
-                    "methods": {
-                        method: {
-                            "ranked_chunk_ids": rankings[method],
-                            "first_relevant_rank": rank_first_relevant(
-                                rankings[method], relevant_chunk_ids
-                            ),
-                        }
-                        for method in methods
-                    },
-                }
-            )
-
-    question_count = len(questions)
-    return {
-        "question_count": question_count,
-        "methods": methods,
-        "include_feedback": include_feedback,
-        "feedback_labels_used": feedback_labels_used,
-        "per_question": per_question_details,
-        **{
-            method: {
-                metric: total / question_count for metric, total in totals[method].items()
-            }
-            for method in methods
-        },
-    }
+    return report

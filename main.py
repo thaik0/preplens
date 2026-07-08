@@ -31,6 +31,7 @@ from src.services.search_service import (
     semantic_chunk_search,
 )
 from src.retrieval.query_normalization import normalize_retrieval_query
+from src.evaluation.retrieval_eval import format_failure_report
 
 
 def _print_normalized_query(query: str) -> None:
@@ -379,6 +380,7 @@ def eval_retrieval(
     evaluation_path: str,
     alpha: float,
     top_k: int,
+    methods: str | None,
     include_feedback: bool,
     candidate_k: int,
     similarity_threshold: float,
@@ -390,6 +392,7 @@ def eval_retrieval(
         evaluation_path,
         alpha=alpha,
         top_k=top_k,
+        methods=methods,
         include_feedback=include_feedback,
         candidate_k=candidate_k,
         similarity_threshold=similarity_threshold,
@@ -399,21 +402,13 @@ def eval_retrieval(
     print(f"Evaluation questions: {report['question_count']}")
     print(f"Alpha: {alpha}")
     print(f"Retrieval depth: {top_k}")
-    if include_feedback:
+    report_includes_feedback = bool(report.get("include_feedback"))
+    if report_includes_feedback:
         print(f"Candidate depth: {candidate_k}")
         print(f"Similarity threshold: {similarity_threshold}")
         print(f"Gamma: {gamma}")
         print()
         print(f"Warning: {FEEDBACK_EVAL_WARNING}")
-        if int(report["feedback_labels_used"]) == 0:
-            print(
-                "No usable feedback found; feedback-aware results are equivalent "
-                "to hybrid for these queries."
-            )
-
-    print()
-    print(f"{'Method':<18} {'Top-1':>7} {'Top-3':>7} {'Top-5':>7} {'MRR':>7}")
-    print(f"{'-' * 18} {'-' * 7} {'-' * 7} {'-' * 7} {'-' * 7}")
 
     methods = report["methods"]
     if not isinstance(methods, list):
@@ -423,43 +418,23 @@ def eval_retrieval(
         metrics = report[method]
         if not isinstance(metrics, dict):
             continue
-        print(
-            f"{str(method):<18} "
-            f"{float(metrics['top_1_accuracy']):>7.2f} "
-            f"{float(metrics['top_3_recall']):>7.2f} "
-            f"{float(metrics['top_5_recall']):>7.2f} "
-            f"{float(metrics['mean_reciprocal_rank']):>7.2f}"
-        )
-
-    if verbose:
         print()
-        print("Per-question details:")
-        per_question = report["per_question"]
-        if not isinstance(per_question, list):
-            raise RuntimeError("Evaluation report is missing verbose details.")
-        for index, item in enumerate(per_question, start=1):
-            if not isinstance(item, dict):
-                continue
-            print()
-            print(f"{index}. {item['question']}")
-            relevant_ids = ", ".join(
-                str(chunk_id) for chunk_id in item["relevant_chunk_ids"]
+        print(f"Method: {method}")
+        print(f"Questions: {int(metrics['total_questions'])}")
+        print(f"Top-1 accuracy: {float(metrics['top_1_accuracy']):.2f}")
+        print(f"Top-3 recall: {float(metrics['top_3_recall']):.2f}")
+        print(f"Top-5 recall: {float(metrics['top_5_recall']):.2f}")
+        print(f"MRR: {float(metrics['mrr']):.2f}")
+        if "expected_terms_hit_rate" in metrics:
+            print(
+                "Expected-term hit rate: "
+                f"{float(metrics['expected_terms_hit_rate']):.2f}"
             )
-            print(f"   Relevant chunk IDs: {relevant_ids}")
-            method_details = item["methods"]
-            if not isinstance(method_details, dict):
-                continue
-            for method in methods:
-                details = method_details[str(method)]
-                chunk_ids = ", ".join(
-                    str(chunk_id) for chunk_id in details["ranked_chunk_ids"]
-                )
-                first_rank = details["first_relevant_rank"]
-                rank_text = str(first_rank) if first_rank is not None else "not found"
-                print(
-                    f"   {str(method):<18} top chunks: [{chunk_ids}] | "
-                    f"first relevant rank: {rank_text}"
-                )
+        print()
+        failures = metrics.get("failures", [])
+        if not isinstance(failures, list):
+            raise RuntimeError("Evaluation report has invalid failures.")
+        print(format_failure_report(failures))
 
     return 0
 
@@ -637,6 +612,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="Results to retrieve per method; must be at least 5 (default: 5).",
     )
     eval_parser.add_argument(
+        "--methods",
+        default=None,
+        help=(
+            "Comma-separated retrieval methods to evaluate "
+            "(default: keyword,semantic,hybrid)."
+        ),
+    )
+    eval_parser.add_argument(
         "--include-feedback",
         action="store_true",
         help="Also evaluate feedback-aware retrieval.",
@@ -748,6 +731,7 @@ def main() -> int:
                 args.evaluation_path,
                 args.alpha,
                 args.top_k,
+                args.methods,
                 args.include_feedback,
                 args.candidate_k,
                 args.similarity_threshold,

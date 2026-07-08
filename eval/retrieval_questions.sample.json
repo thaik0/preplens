@@ -1,0 +1,86 @@
+[
+  {
+    "id": "linked_lists_fast_slow_cycle",
+    "question": "when should I use fast and slow pointers to detect a cycle?",
+    "expected_documents": ["linked_lists.md"],
+    "expected_terms": ["fast", "slow", "cycle", "linked list"],
+    "notes": "Should retrieve the linked list fast/slow pointer pattern."
+  },
+  {
+    "id": "linked_lists_middle_node",
+    "question": "how do I find the middle node of a linked list?",
+    "expected_documents": ["linked_lists.md"],
+    "expected_terms": ["middle", "fast", "slow"],
+    "notes": "Should retrieve the linked list middle-node use case."
+  },
+  {
+    "id": "graphs_dfs_adjacency_list",
+    "question": "how do I conduct DFS on an adjacency list?",
+    "expected_documents": ["basic-graphs.md"],
+    "expected_terms": ["dfs", "adjacency", "visited", "neighbor"],
+    "notes": "Should retrieve the basic graph DFS template/explanation."
+  },
+  {
+    "id": "graphs_multi_source_bfs",
+    "question": "when do I start BFS from all gates or rotten oranges at once?",
+    "expected_documents": ["basic-graphs.md"],
+    "expected_terms": ["multi-source", "bfs", "queue", "distance"],
+    "notes": "Should retrieve the multi-source BFS guidance."
+  },
+  {
+    "id": "graphs_topological_sort_prerequisites",
+    "question": "what graph pattern handles course prerequisites and ordering?",
+    "expected_documents": ["basic-graphs.md", "advanced-graphs.md"],
+    "expected_terms": ["topological", "prerequisites", "directed"],
+    "notes": "Either graph notes file can be relevant for topological sort."
+  },
+  {
+    "id": "advanced_graphs_dijkstra_heap",
+    "question": "when should I use Dijkstra with a heap for shortest paths?",
+    "expected_documents": ["advanced-graphs.md"],
+    "expected_terms": ["dijkstra", "heap", "nonnegative", "shortest"],
+    "notes": "Should retrieve the Dijkstra algorithm notes."
+  },
+  {
+    "id": "advanced_graphs_bellman_ford_stops",
+    "question": "how do I handle cheapest flights with at most k stops?",
+    "expected_documents": ["advanced-graphs.md"],
+    "expected_terms": ["bellman", "stops", "edges", "copy"],
+    "notes": "Should retrieve the Bellman-Ford style DP notes for K stops."
+  },
+  {
+    "id": "advanced_graphs_mst_prim_kruskal",
+    "question": "how do I connect all points with minimum total edge cost?",
+    "expected_documents": ["advanced-graphs.md"],
+    "expected_terms": ["mst", "prim", "kruskal", "minimum"],
+    "notes": "Should retrieve minimum spanning tree notes."
+  },
+  {
+    "id": "dp_core_state_transition",
+    "question": "what should I define before coding a dynamic programming solution?",
+    "expected_documents": ["dynamic_programming.md"],
+    "expected_terms": ["state", "choice", "transition", "base case"],
+    "notes": "Should retrieve the core DP mental model."
+  },
+  {
+    "id": "dp_coin_change_loop_direction",
+    "question": "why does coin change loop amount forward for unlimited reuse?",
+    "expected_documents": ["dynamic_programming.md"],
+    "expected_terms": ["coin change", "amount", "forward", "reuse"],
+    "notes": "Should retrieve amount/knapsack DP loop direction guidance."
+  },
+  {
+    "id": "arrays_hashing_group_anagrams_key",
+    "question": "how should I group anagrams using a canonical key?",
+    "expected_documents": ["arrays-hashing-notes.md"],
+    "expected_terms": ["anagrams", "canonical", "sorted", "count"],
+    "notes": "Should retrieve arrays and hashing key-design notes."
+  },
+  {
+    "id": "two_pointers_trapping_rain_water",
+    "question": "what is the two pointer idea for trapping rain water?",
+    "expected_documents": ["two-pointers-notes.md"],
+    "expected_terms": ["left max", "right max", "water", "pointers"],
+    "notes": "Should retrieve the two-pointers water pattern."
+  }
+]
