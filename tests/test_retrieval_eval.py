@@ -4,7 +4,9 @@ from pathlib import Path
 import pytest
 
 from src.evaluation.retrieval_eval import (
+    calculate_category_metrics,
     calculate_method_metrics,
+    format_category_report,
     format_failure_report,
     load_insufficient_context_examples,
     load_evaluation_questions,
@@ -37,6 +39,7 @@ def test_load_evaluation_questions_accepts_document_expectations(
     assert questions == [
         {
             "id": "graphs_dfs",
+            "category": "uncategorized",
             "question": "how do I run dfs?",
             "expected_documents": ["basic-graphs.md"],
             "expected_terms": ["dfs", "visited"],
@@ -186,6 +189,113 @@ def test_calculate_method_metrics_for_known_fake_rankings() -> None:
     assert metrics["expected_terms_hit_rate"] == 1.0
     assert metrics["failures"][0]["id"] == "q2"
     assert metrics["failures"][0]["first_hit_rank"] == 2
+
+
+def test_calculate_method_metrics_groups_fake_results_by_category() -> None:
+    questions = [
+        {
+            "id": "linked_list_hit",
+            "category": "linked_lists",
+            "question": "find a cycle",
+            "expected_documents": ["linked_lists.md"],
+            "expected_terms": ["fast"],
+            "expected_chunk_ids": [],
+        },
+        {
+            "id": "linked_list_miss",
+            "category": "linked_lists",
+            "question": "find the midpoint",
+            "expected_documents": ["linked_lists.md"],
+            "expected_terms": ["slow"],
+            "expected_chunk_ids": [],
+        },
+        {
+            "id": "dp_second_rank",
+            "category": "dynamic_programming",
+            "question": "find a state transition",
+            "expected_documents": ["dynamic_programming.md"],
+            "expected_terms": ["state"],
+            "expected_chunk_ids": [],
+        },
+    ]
+    ranked_results = {
+        "linked_list_hit": [
+            {"document_name": "linked_lists.md", "text": "fast pointer"}
+        ],
+        "linked_list_miss": [
+            {"document_name": "basic-graphs.md", "text": "visited nodes"}
+        ],
+        "dp_second_rank": [
+            {"document_name": "arrays.md", "text": "array"},
+            {"document_name": "dynamic_programming.md", "text": "state transition"},
+        ],
+    }
+
+    metrics = calculate_method_metrics(questions, ranked_results)
+
+    assert metrics["category_metrics"] == {
+        "dynamic_programming": {
+            "total_questions": 1,
+            "top_1_accuracy": 0.0,
+            "top_3_recall": 1.0,
+            "top_5_recall": 1.0,
+            "mrr": 0.5,
+            "expected_terms_hit_rate": 1.0,
+        },
+        "linked_lists": {
+            "total_questions": 2,
+            "top_1_accuracy": 0.5,
+            "top_3_recall": 0.5,
+            "top_5_recall": 0.5,
+            "mrr": 0.5,
+            "expected_terms_hit_rate": 0.5,
+        },
+    }
+
+
+def test_category_metrics_use_uncategorized_for_missing_categories() -> None:
+    category_metrics = calculate_category_metrics(
+        [
+            {
+                "id": "no_category",
+                "first_hit_rank": 1,
+                "expected_terms": [],
+                "expected_terms_hit": None,
+            }
+        ]
+    )
+
+    assert category_metrics == {
+        "uncategorized": {
+            "total_questions": 1,
+            "top_1_accuracy": 1.0,
+            "top_3_recall": 1.0,
+            "top_5_recall": 1.0,
+            "mrr": 1.0,
+        }
+    }
+
+
+def test_format_category_report_is_compact_and_readable() -> None:
+    report = format_category_report(
+        {
+            "linked_lists": {
+                "total_questions": 2,
+                "top_1_accuracy": 0.5,
+                "top_3_recall": 1.0,
+                "top_5_recall": 1.0,
+                "mrr": 0.75,
+                "expected_terms_hit_rate": 0.5,
+            }
+        }
+    )
+
+    assert "By Category:" in report
+    assert "linked_lists:" in report
+    assert "  Questions: 2" in report
+    assert "  Top-1 accuracy: 0.50" in report
+    assert "  MRR: 0.75" in report
+    assert "  Expected-term hit rate: 0.50" in report
 
 
 def test_format_failure_report_is_compact_and_readable() -> None:

@@ -31,7 +31,7 @@ from src.services.search_service import (
     semantic_chunk_search,
 )
 from src.retrieval.query_normalization import normalize_retrieval_query
-from src.evaluation.retrieval_eval import format_failure_report
+from src.evaluation.retrieval_eval import format_category_report, format_failure_report
 
 
 def _print_normalized_query(query: str) -> None:
@@ -387,7 +387,7 @@ def eval_retrieval(
     gamma: float,
     verbose: bool,
 ) -> int:
-    """Print aggregate metrics for all retrieval methods on labeled questions."""
+    """Print aggregate and category metrics for labeled retrieval questions."""
     report = run_retrieval_evaluation(
         evaluation_path,
         alpha=alpha,
@@ -430,6 +430,11 @@ def eval_retrieval(
                 "Expected-term hit rate: "
                 f"{float(metrics['expected_terms_hit_rate']):.2f}"
             )
+        print()
+        category_metrics = metrics.get("category_metrics", {})
+        if not isinstance(category_metrics, dict):
+            raise RuntimeError("Evaluation report has invalid category metrics.")
+        print(format_category_report(category_metrics))
         print()
         failures = metrics.get("failures", [])
         if not isinstance(failures, list):

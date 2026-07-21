@@ -23,6 +23,7 @@ FEEDBACK_AWARE_METHOD = "feedback_aware"
 ALL_METHODS = (*METHODS, FEEDBACK_AWARE_METHOD)
 EMBEDDING_REQUIRED_METHODS = {"semantic", "hybrid", FEEDBACK_AWARE_METHOD}
 INSUFFICIENT_CONTEXT_BEHAVIORS = {"insufficient_context", "needs_clarification"}
+UNCATEGORIZED_CATEGORY = "uncategorized"
 
 
 def load_evaluation_questions(path: str | Path) -> list[dict[str, Any]]:
@@ -77,9 +78,17 @@ def load_evaluation_questions(path: str | Path) -> list[dict[str, Any]]:
                 f"Evaluation item {index} needs expected_documents."
             )
 
+        category = item.get("category")
+        normalized_category = (
+            category.strip()
+            if isinstance(category, str) and category.strip()
+            else UNCATEGORIZED_CATEGORY
+        )
+
         questions.append(
             {
                 "id": item_id.strip(),
+                "category": normalized_category,
                 "question": question.strip(),
                 "expected_documents": [document.strip() for document in expected_documents],
                 "expected_terms": [term.strip() for term in expected_terms],
@@ -249,16 +258,10 @@ def summarize_result(result: dict[str, Any]) -> str:
     return f"{document_name}#{chunk_index}"
 
 
-def calculate_method_metrics(
-    questions: list[dict[str, Any]],
-    ranked_results_by_question_id: dict[str, list[dict[str, Any]]],
-    top_k: int = 5,
-) -> dict[str, Any]:
-    """Calculate aggregate retrieval metrics and first-rank failures."""
-    if not questions:
-        raise ValueError("At least one evaluation question is required.")
-    if top_k < 5:
-        raise ValueError("top_k must be at least 5 to calculate top_5_recall.")
+def calculate_metrics(per_question: list[dict[str, Any]]) -> dict[str, Any]:
+    """Calculate retrieval metrics from scored per-question results."""
+    if not per_question:
+        raise ValueError("At least one scored evaluation question is required.")
 
     totals = {
         "top_1_accuracy": 0.0,
@@ -266,10 +269,66 @@ def calculate_method_metrics(
         "top_5_recall": 0.0,
         "mrr": 0.0,
     }
-    failures = []
-    per_question = []
     expected_terms_count = 0
     expected_terms_hits = 0
+
+    for result in per_question:
+        scores = score_first_hit_rank(result.get("first_hit_rank"))
+        for metric, value in scores.items():
+            totals[metric] += value
+
+        if result.get("expected_terms"):
+            expected_terms_count += 1
+            expected_terms_hits += 1 if result.get("expected_terms_hit") else 0
+
+    question_count = len(per_question)
+    metrics: dict[str, Any] = {
+        "total_questions": question_count,
+        "top_1_accuracy": totals["top_1_accuracy"] / question_count,
+        "top_3_recall": totals["top_3_recall"] / question_count,
+        "top_5_recall": totals["top_5_recall"] / question_count,
+        "mrr": totals["mrr"] / question_count,
+    }
+    if expected_terms_count:
+        metrics["expected_terms_hit_rate"] = (
+            expected_terms_hits / expected_terms_count
+        )
+    return metrics
+
+
+def calculate_category_metrics(
+    per_question: list[dict[str, Any]],
+) -> dict[str, dict[str, Any]]:
+    """Calculate retrieval metrics for each evaluation-question category."""
+    questions_by_category: dict[str, list[dict[str, Any]]] = {}
+    for result in per_question:
+        category = result.get("category", UNCATEGORIZED_CATEGORY)
+        normalized_category = (
+            category.strip()
+            if isinstance(category, str) and category.strip()
+            else UNCATEGORIZED_CATEGORY
+        )
+        questions_by_category.setdefault(normalized_category, []).append(result)
+
+    return {
+        category: calculate_metrics(category_questions)
+        for category, category_questions in sorted(questions_by_category.items())
+    }
+
+
+def calculate_method_metrics(
+    questions: list[dict[str, Any]],
+    ranked_results_by_question_id: dict[str, list[dict[str, Any]]],
+    top_k: int = 5,
+) -> dict[str, Any]:
+    """Calculate aggregate and category retrieval metrics with failures."""
+    if not questions:
+        raise ValueError("At least one evaluation question is required.")
+    if top_k < 5:
+        raise ValueError("top_k must be at least 5 to calculate top_5_recall.")
+
+    failures = []
+    per_question = []
 
     for item in questions:
         question_id = str(item["id"])
@@ -279,18 +338,13 @@ def calculate_method_metrics(
             item.get("expected_documents", []),
             item.get("expected_chunk_ids", []),
         )
-        scores = score_first_hit_rank(first_hit_rank)
-        for metric, value in scores.items():
-            totals[metric] += value
-
         term_hit = None
         if item.get("expected_terms"):
-            expected_terms_count += 1
             term_hit = expected_terms_hit(ranked_results, item["expected_terms"])
-            expected_terms_hits += 1 if term_hit else 0
 
         detail = {
             "id": question_id,
+            "category": item.get("category", UNCATEGORIZED_CATEGORY),
             "question": item["question"],
             "expected_documents": item.get("expected_documents", []),
             "expected_chunk_ids": item.get("expected_chunk_ids", []),
@@ -304,20 +358,10 @@ def calculate_method_metrics(
         if first_hit_rank != 1:
             failures.append(detail)
 
-    question_count = len(questions)
-    metrics: dict[str, Any] = {
-        "total_questions": question_count,
-        "top_1_accuracy": totals["top_1_accuracy"] / question_count,
-        "top_3_recall": totals["top_3_recall"] / question_count,
-        "top_5_recall": totals["top_5_recall"] / question_count,
-        "mrr": totals["mrr"] / question_count,
-        "failures": failures,
-        "per_question": per_question,
-    }
-    if expected_terms_count:
-        metrics["expected_terms_hit_rate"] = (
-            expected_terms_hits / expected_terms_count
-        )
+    metrics = calculate_metrics(per_question)
+    metrics["category_metrics"] = calculate_category_metrics(per_question)
+    metrics["failures"] = failures
+    metrics["per_question"] = per_question
     return metrics
 
 
@@ -351,6 +395,32 @@ def format_failure_report(failures: list[dict[str, Any]]) -> str:
         if failure.get("expected_terms"):
             term_text = "yes" if failure.get("expected_terms_hit") else "no"
             lines.append(f"  expected terms found: {term_text}")
+
+    return "\n".join(lines)
+
+
+def format_category_report(category_metrics: dict[str, dict[str, Any]]) -> str:
+    """Render category-level retrieval metrics for the command-line report."""
+    if not category_metrics:
+        return "By Category:\n  none"
+
+    lines = ["By Category:"]
+    for category, metrics in sorted(category_metrics.items()):
+        lines.extend(
+            [
+                f"{category}:",
+                f"  Questions: {int(metrics['total_questions'])}",
+                f"  Top-1 accuracy: {float(metrics['top_1_accuracy']):.2f}",
+                f"  Top-3 recall: {float(metrics['top_3_recall']):.2f}",
+                f"  Top-5 recall: {float(metrics['top_5_recall']):.2f}",
+                f"  MRR: {float(metrics['mrr']):.2f}",
+            ]
+        )
+        if "expected_terms_hit_rate" in metrics:
+            lines.append(
+                "  Expected-term hit rate: "
+                f"{float(metrics['expected_terms_hit_rate']):.2f}"
+            )
 
     return "\n".join(lines)
 
