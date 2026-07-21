@@ -114,6 +114,7 @@ def list_all_chunks() -> list[dict[str, Any]]:
             chunks.c.chunk_index,
             chunks.c.text,
             documents.c.filename,
+            documents.c.filepath.label("source_path"),
         )
         .select_from(chunks.join(documents, documents.c.id == chunks.c.document_id))
         .order_by(chunks.c.id)
