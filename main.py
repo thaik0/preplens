@@ -31,7 +31,7 @@ from src.services.search_service import (
     semantic_chunk_search,
 )
 from src.retrieval.query_normalization import normalize_retrieval_query
-from src.evaluation.retrieval_eval import format_failure_report
+from src.evaluation.retrieval_eval import format_category_report, format_failure_report
 
 
 def _print_normalized_query(query: str) -> None:
@@ -386,8 +386,12 @@ def eval_retrieval(
     similarity_threshold: float,
     gamma: float,
     verbose: bool,
+    failure_limit: int,
 ) -> int:
-    """Print aggregate metrics for all retrieval methods on labeled questions."""
+    """Print retrieval metrics and bounded failure analysis for labeled questions."""
+    if failure_limit < 0:
+        raise ValueError("failure_limit must be greater than or equal to 0.")
+
     report = run_retrieval_evaluation(
         evaluation_path,
         alpha=alpha,
@@ -431,10 +435,16 @@ def eval_retrieval(
                 f"{float(metrics['expected_terms_hit_rate']):.2f}"
             )
         print()
-        failures = metrics.get("failures", [])
-        if not isinstance(failures, list):
-            raise RuntimeError("Evaluation report has invalid failures.")
-        print(format_failure_report(failures))
+        category_metrics = metrics.get("category_metrics", {})
+        if not isinstance(category_metrics, dict):
+            raise RuntimeError("Evaluation report has invalid category metrics.")
+        print(format_category_report(category_metrics))
+        print()
+        failure_summary = metrics.get("failure_summary", {})
+        per_question = metrics.get("per_question", [])
+        if not isinstance(failure_summary, dict) or not isinstance(per_question, list):
+            raise RuntimeError("Evaluation report has invalid failure analysis.")
+        print(format_failure_report(failure_summary, per_question, failure_limit))
 
     return 0
 
@@ -647,6 +657,12 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Print per-question rankings and first relevant ranks.",
     )
+    eval_parser.add_argument(
+        "--failure-limit",
+        type=int,
+        default=5,
+        help="Representative failures to print; 0 disables examples (default: 5).",
+    )
 
     return parser
 
@@ -737,6 +753,7 @@ def main() -> int:
                 args.similarity_threshold,
                 args.gamma,
                 args.verbose,
+                args.failure_limit,
             )
 
     except (FileNotFoundError, NotADirectoryError, RuntimeError, ValueError) as exc:

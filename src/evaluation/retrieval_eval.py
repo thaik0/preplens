@@ -23,6 +23,15 @@ FEEDBACK_AWARE_METHOD = "feedback_aware"
 ALL_METHODS = (*METHODS, FEEDBACK_AWARE_METHOD)
 EMBEDDING_REQUIRED_METHODS = {"semantic", "hybrid", FEEDBACK_AWARE_METHOD}
 INSUFFICIENT_CONTEXT_BEHAVIORS = {"insufficient_context", "needs_clarification"}
+UNCATEGORIZED_CATEGORY = "uncategorized"
+FAILURE_FLAGS = (
+    "expected_document_not_retrieved",
+    "expected_document_below_top1",
+    "expected_terms_missing",
+    "ambiguous_multiple_expected_documents",
+    "missing_or_invalid_expectation",
+)
+INFORMATIONAL_FAILURE_FLAGS = {"ambiguous_multiple_expected_documents"}
 
 
 def load_evaluation_questions(path: str | Path) -> list[dict[str, Any]]:
@@ -54,41 +63,80 @@ def load_evaluation_questions(path: str | Path) -> list[dict[str, Any]]:
             raise ValueError(f"Evaluation item {index} needs a non-empty id.")
         if not isinstance(question, str) or not question.strip():
             raise ValueError(f"Evaluation item {index} needs a non-empty question.")
-        if not isinstance(expected_documents, list) or not all(
-            isinstance(document, str) and document.strip()
-            for document in expected_documents
-        ):
-            raise ValueError(
-                f"Evaluation item {index} has invalid expected_documents."
-            )
-        if not isinstance(expected_terms, list) or not all(
-            isinstance(term, str) and term.strip() for term in expected_terms
-        ):
-            raise ValueError(f"Evaluation item {index} has invalid expected_terms.")
-        if not isinstance(expected_chunk_ids, list) or not all(
-            isinstance(chunk_id, int) and not isinstance(chunk_id, bool) and chunk_id > 0
-            for chunk_id in expected_chunk_ids
-        ):
-            raise ValueError(
-                f"Evaluation item {index} has invalid relevant_chunk_ids."
-            )
-        if not expected_documents and not expected_chunk_ids:
-            raise ValueError(
-                f"Evaluation item {index} needs expected_documents."
-            )
-
-        questions.append(
-            {
-                "id": item_id.strip(),
-                "question": question.strip(),
-                "expected_documents": [document.strip() for document in expected_documents],
-                "expected_terms": [term.strip() for term in expected_terms],
-                "expected_chunk_ids": expected_chunk_ids,
-                "notes": str(item.get("notes", "")).strip(),
-            }
+        expectation_errors: list[str] = []
+        normalized_documents = _normalize_expected_strings(
+            expected_documents,
+            "expected_documents",
+            expectation_errors,
+        )
+        normalized_terms = _normalize_expected_strings(
+            expected_terms,
+            "expected_terms",
+            expectation_errors,
+        )
+        normalized_chunk_ids = _normalize_expected_chunk_ids(
+            expected_chunk_ids,
+            expectation_errors,
         )
 
+        category = item.get("category")
+        normalized_category = (
+            category.strip()
+            if isinstance(category, str) and category.strip()
+            else UNCATEGORIZED_CATEGORY
+        )
+
+        normalized_item = {
+            "id": item_id.strip(),
+            "category": normalized_category,
+            "question": question.strip(),
+            "expected_documents": normalized_documents,
+            "expected_terms": normalized_terms,
+            "expected_chunk_ids": normalized_chunk_ids,
+            "notes": str(item.get("notes", "")).strip(),
+        }
+        if expectation_errors:
+            normalized_item["expectation_errors"] = expectation_errors
+        questions.append(normalized_item)
+
     return questions
+
+
+def _normalize_expected_strings(
+    value: Any,
+    field_name: str,
+    expectation_errors: list[str],
+) -> list[str]:
+    """Keep valid string labels while retaining malformed-label diagnostics."""
+    if not isinstance(value, list):
+        expectation_errors.append(f"invalid {field_name}")
+        return []
+
+    normalized = []
+    for item in value:
+        if isinstance(item, str) and item.strip():
+            normalized.append(item.strip())
+        else:
+            expectation_errors.append(f"invalid {field_name}")
+    return normalized
+
+
+def _normalize_expected_chunk_ids(
+    value: Any,
+    expectation_errors: list[str],
+) -> list[int]:
+    """Keep valid chunk labels while retaining malformed-label diagnostics."""
+    if not isinstance(value, list):
+        expectation_errors.append("invalid relevant_chunk_ids")
+        return []
+
+    normalized = []
+    for item in value:
+        if isinstance(item, int) and not isinstance(item, bool) and item > 0:
+            normalized.append(item)
+        else:
+            expectation_errors.append("invalid relevant_chunk_ids")
+    return normalized
 
 
 def load_insufficient_context_examples(path: str | Path) -> list[dict[str, str]]:
@@ -249,16 +297,145 @@ def summarize_result(result: dict[str, Any]) -> str:
     return f"{document_name}#{chunk_index}"
 
 
-def calculate_method_metrics(
-    questions: list[dict[str, Any]],
-    ranked_results_by_question_id: dict[str, list[dict[str, Any]]],
-    top_k: int = 5,
+def _summarize_retrieved_result(
+    result: dict[str, Any],
+    rank: int,
+    source_paths_by_chunk_id: dict[int, str] | None,
 ) -> dict[str, Any]:
-    """Calculate aggregate retrieval metrics and first-rank failures."""
-    if not questions:
-        raise ValueError("At least one evaluation question is required.")
-    if top_k < 5:
-        raise ValueError("top_k must be at least 5 to calculate top_5_recall.")
+    """Keep report-safe retrieval details without exposing database fields."""
+    chunk_id = result.get("chunk_id")
+    source_path = result.get("source_path", result.get("filepath", ""))
+    if not source_path and isinstance(chunk_id, int) and source_paths_by_chunk_id:
+        source_path = source_paths_by_chunk_id.get(chunk_id, "")
+
+    return {
+        "rank": rank,
+        "document_name": _result_document_name(result) or "unknown",
+        "source_path": str(source_path),
+        "chunk_index": result.get("chunk_index", "?"),
+        "preview": str(result.get("preview", "")),
+    }
+
+
+def _valid_expected_documents(result: dict[str, Any]) -> list[str]:
+    """Return the valid document labels available in one scored result."""
+    expected_documents = result.get("expected_documents", [])
+    if not isinstance(expected_documents, list):
+        return []
+    return [
+        document.strip()
+        for document in expected_documents
+        if isinstance(document, str) and document.strip()
+    ]
+
+
+def _valid_expected_chunk_ids(result: dict[str, Any]) -> list[int]:
+    """Return the valid chunk labels available in one scored result."""
+    expected_chunk_ids = result.get("expected_chunk_ids", [])
+    if not isinstance(expected_chunk_ids, list):
+        return []
+    return [
+        chunk_id
+        for chunk_id in expected_chunk_ids
+        if isinstance(chunk_id, int) and not isinstance(chunk_id, bool) and chunk_id > 0
+    ]
+
+
+def classify_failure(result: dict[str, Any]) -> list[str]:
+    """Assign deterministic, potentially overlapping retrieval failure flags."""
+    expected_documents = _valid_expected_documents(result)
+    expected_chunk_ids = _valid_expected_chunk_ids(result)
+    expectation_errors = result.get("expectation_errors", [])
+    has_expectation_errors = bool(expectation_errors)
+    flags: list[str] = []
+
+    if has_expectation_errors or not (expected_documents or expected_chunk_ids):
+        flags.append("missing_or_invalid_expectation")
+
+    if expected_documents:
+        document_rank = result.get("first_expected_document_rank")
+        if document_rank is None:
+            flags.append("expected_document_not_retrieved")
+        elif document_rank != 1:
+            flags.append("expected_document_below_top1")
+    elif expected_chunk_ids:
+        first_hit_rank = result.get("first_hit_rank")
+        if first_hit_rank is None:
+            flags.append("expected_document_not_retrieved")
+        elif first_hit_rank != 1:
+            flags.append("expected_document_below_top1")
+
+    if result.get("expected_terms") and result.get("expected_terms_hit") is False:
+        flags.append("expected_terms_missing")
+
+    if len(expected_documents) > 1:
+        flags.append("ambiguous_multiple_expected_documents")
+
+    return flags
+
+
+def calculate_failure_summary(per_question: list[dict[str, Any]]) -> dict[str, Any]:
+    """Count overlapping deterministic failure flags across scored questions."""
+    if not per_question:
+        raise ValueError("At least one scored evaluation question is required.")
+
+    flag_counts = {flag: 0 for flag in FAILURE_FLAGS}
+    top_1_failures = 0
+    for result in per_question:
+        if result.get("first_hit_rank") != 1:
+            top_1_failures += 1
+        for flag in result.get("failure_flags", []):
+            if flag in flag_counts:
+                flag_counts[flag] += 1
+
+    question_count = len(per_question)
+    return {
+        "questions_evaluated": question_count,
+        "top_1_failures": top_1_failures,
+        "top_1_failure_rate": top_1_failures / question_count,
+        "failure_flags": flag_counts,
+    }
+
+
+def calculate_category_failure_summary(
+    per_question: list[dict[str, Any]],
+) -> dict[str, dict[str, Any]]:
+    """Count top-1 failures by category, ordered by rate then category name."""
+    questions_by_category: dict[str, list[dict[str, Any]]] = {}
+    for result in per_question:
+        category = result.get("category", UNCATEGORIZED_CATEGORY)
+        normalized_category = (
+            category.strip()
+            if isinstance(category, str) and category.strip()
+            else UNCATEGORIZED_CATEGORY
+        )
+        questions_by_category.setdefault(normalized_category, []).append(result)
+
+    summaries = []
+    for category, category_questions in questions_by_category.items():
+        question_count = len(category_questions)
+        failure_count = sum(
+            result.get("first_hit_rank") != 1 for result in category_questions
+        )
+        summaries.append(
+            (
+                category,
+                {
+                    "total_questions": question_count,
+                    "top_1_failures": failure_count,
+                    "top_1_failure_rate": failure_count / question_count,
+                },
+            )
+        )
+
+    summaries.sort(key=lambda item: (-item[1]["top_1_failure_rate"], item[0]))
+    return dict(summaries)
+
+
+def calculate_metrics(per_question: list[dict[str, Any]]) -> dict[str, Any]:
+    """Calculate retrieval metrics from scored per-question results."""
+    if not per_question:
+        raise ValueError("At least one scored evaluation question is required.")
 
     totals = {
         "top_1_accuracy": 0.0,
@@ -266,10 +443,68 @@ def calculate_method_metrics(
         "top_5_recall": 0.0,
         "mrr": 0.0,
     }
-    failures = []
-    per_question = []
     expected_terms_count = 0
     expected_terms_hits = 0
+
+    for result in per_question:
+        scores = score_first_hit_rank(result.get("first_hit_rank"))
+        for metric, value in scores.items():
+            totals[metric] += value
+
+        if result.get("expected_terms"):
+            expected_terms_count += 1
+            expected_terms_hits += 1 if result.get("expected_terms_hit") else 0
+
+    question_count = len(per_question)
+    metrics: dict[str, Any] = {
+        "total_questions": question_count,
+        "top_1_accuracy": totals["top_1_accuracy"] / question_count,
+        "top_3_recall": totals["top_3_recall"] / question_count,
+        "top_5_recall": totals["top_5_recall"] / question_count,
+        "mrr": totals["mrr"] / question_count,
+    }
+    if expected_terms_count:
+        metrics["expected_terms_hit_rate"] = (
+            expected_terms_hits / expected_terms_count
+        )
+    return metrics
+
+
+def calculate_category_metrics(
+    per_question: list[dict[str, Any]],
+) -> dict[str, dict[str, Any]]:
+    """Calculate retrieval metrics for each evaluation-question category."""
+    questions_by_category: dict[str, list[dict[str, Any]]] = {}
+    for result in per_question:
+        category = result.get("category", UNCATEGORIZED_CATEGORY)
+        normalized_category = (
+            category.strip()
+            if isinstance(category, str) and category.strip()
+            else UNCATEGORIZED_CATEGORY
+        )
+        questions_by_category.setdefault(normalized_category, []).append(result)
+
+    return {
+        category: calculate_metrics(category_questions)
+        for category, category_questions in sorted(questions_by_category.items())
+    }
+
+
+def calculate_method_metrics(
+    questions: list[dict[str, Any]],
+    ranked_results_by_question_id: dict[str, list[dict[str, Any]]],
+    top_k: int = 5,
+    retrieval_method: str = "unknown",
+    source_paths_by_chunk_id: dict[int, str] | None = None,
+) -> dict[str, Any]:
+    """Calculate aggregate, category, and failure metrics from ranked results."""
+    if not questions:
+        raise ValueError("At least one evaluation question is required.")
+    if top_k < 5:
+        raise ValueError("top_k must be at least 5 to calculate top_5_recall.")
+
+    failures = []
+    per_question = []
 
     for item in questions:
         question_id = str(item["id"])
@@ -279,78 +514,179 @@ def calculate_method_metrics(
             item.get("expected_documents", []),
             item.get("expected_chunk_ids", []),
         )
-        scores = score_first_hit_rank(first_hit_rank)
-        for metric, value in scores.items():
-            totals[metric] += value
-
+        first_expected_document_rank = rank_first_hit(
+            ranked_results,
+            item.get("expected_documents", []),
+        )
         term_hit = None
         if item.get("expected_terms"):
-            expected_terms_count += 1
             term_hit = expected_terms_hit(ranked_results, item["expected_terms"])
-            expected_terms_hits += 1 if term_hit else 0
 
         detail = {
             "id": question_id,
+            "category": item.get("category", UNCATEGORIZED_CATEGORY),
             "question": item["question"],
+            "retrieval_method": retrieval_method,
             "expected_documents": item.get("expected_documents", []),
             "expected_chunk_ids": item.get("expected_chunk_ids", []),
             "expected_terms": item.get("expected_terms", []),
             "expected_terms_hit": term_hit,
+            "retrieved_results": [
+                _summarize_retrieved_result(
+                    result,
+                    rank,
+                    source_paths_by_chunk_id,
+                )
+                for rank, result in enumerate(ranked_results, start=1)
+            ],
             "top_results": [summarize_result(result) for result in ranked_results],
             "first_hit_rank": first_hit_rank,
+            "first_expected_document_rank": first_expected_document_rank,
         }
+        if item.get("expectation_errors"):
+            detail["expectation_errors"] = item["expectation_errors"]
+        detail["failure_flags"] = classify_failure(detail)
         per_question.append(detail)
 
         if first_hit_rank != 1:
             failures.append(detail)
 
-    question_count = len(questions)
-    metrics: dict[str, Any] = {
-        "total_questions": question_count,
-        "top_1_accuracy": totals["top_1_accuracy"] / question_count,
-        "top_3_recall": totals["top_3_recall"] / question_count,
-        "top_5_recall": totals["top_5_recall"] / question_count,
-        "mrr": totals["mrr"] / question_count,
-        "failures": failures,
-        "per_question": per_question,
-    }
-    if expected_terms_count:
-        metrics["expected_terms_hit_rate"] = (
-            expected_terms_hits / expected_terms_count
-        )
+    metrics = calculate_metrics(per_question)
+    metrics["category_metrics"] = calculate_category_metrics(per_question)
+    metrics["failures"] = failures
+    metrics["per_question"] = per_question
+    metrics["failure_summary"] = calculate_failure_summary(per_question)
+    metrics["category_failure_summary"] = calculate_category_failure_summary(
+        per_question
+    )
     return metrics
 
 
-def format_failure_report(failures: list[dict[str, Any]]) -> str:
-    """Render compact, human-readable failure details."""
-    if not failures:
-        return "Failures: none"
+def _format_expectation(result: dict[str, Any]) -> str:
+    """Format document or chunk expectation labels for a compact report."""
+    expected_documents = _valid_expected_documents(result)
+    if expected_documents:
+        return ", ".join(expected_documents)
 
-    lines = ["Failures:"]
-    for failure in failures:
-        expected_documents = failure.get("expected_documents", [])
-        expected_chunk_ids = failure.get("expected_chunk_ids", [])
-        if expected_documents:
-            expected = ", ".join(str(document) for document in expected_documents)
-        else:
-            expected = "chunk " + ", ".join(str(chunk_id) for chunk_id in expected_chunk_ids)
+    expected_chunk_ids = _valid_expected_chunk_ids(result)
+    if expected_chunk_ids:
+        return "chunk " + ", ".join(str(chunk_id) for chunk_id in expected_chunk_ids)
+    return "none"
 
+
+def _format_first_expected_rank(result: dict[str, Any]) -> str:
+    """Prefer the document rank, falling back to the existing target rank."""
+    expected_documents = _valid_expected_documents(result)
+    rank = (
+        result.get("first_expected_document_rank")
+        if expected_documents
+        else result.get("first_hit_rank")
+    )
+    return str(rank) if rank is not None else "missed"
+
+
+def _has_actionable_failure(result: dict[str, Any]) -> bool:
+    """Exclude informational-only flags from representative failure samples."""
+    return any(
+        flag not in INFORMATIONAL_FAILURE_FLAGS
+        for flag in result.get("failure_flags", [])
+    )
+
+
+def format_failure_report(
+    failure_summary: dict[str, Any],
+    per_question: list[dict[str, Any]],
+    failure_limit: int = 5,
+) -> str:
+    """Render a bounded deterministic failure summary and representative samples."""
+    if failure_limit < 0:
+        raise ValueError("failure_limit must be greater than or equal to 0.")
+
+    question_count = int(failure_summary.get("questions_evaluated", len(per_question)))
+    top_1_failures = int(failure_summary.get("top_1_failures", 0))
+    top_1_failure_rate = float(failure_summary.get("top_1_failure_rate", 0.0))
+    flag_counts = failure_summary.get("failure_flags", {})
+    if not isinstance(flag_counts, dict):
+        raise ValueError("Failure summary has invalid failure flags.")
+
+    lines = [
+        "Failure Analysis:",
+        f"Questions evaluated: {question_count}",
+        f"Top-1 failures: {top_1_failures} ({top_1_failure_rate:.1%})",
+        "",
+        "Failure flags (may overlap; totals do not necessarily sum to top-1 failures):",
+    ]
+    for flag in FAILURE_FLAGS:
+        count = int(flag_counts.get(flag, 0))
+        rate = count / question_count if question_count else 0.0
+        lines.append(f"- {flag}: {count} ({rate:.1%})")
+
+    category_summary = calculate_category_failure_summary(per_question)
+    lines.extend(["", "Top-1 Failures by Category:"])
+    if category_summary:
+        for category, summary in category_summary.items():
+            count = int(summary["top_1_failures"])
+            total = int(summary["total_questions"])
+            rate = float(summary["top_1_failure_rate"])
+            lines.append(f"- {category}: {count} / {total} ({rate:.1%})")
+    else:
+        lines.append("- none")
+
+    if failure_limit == 0:
+        lines.extend(["", "Representative failures: disabled"])
+        return "\n".join(lines)
+
+    failures = [result for result in per_question if _has_actionable_failure(result)]
+    examples = failures[:failure_limit]
+    lines.extend(
+        [
+            "",
+            f"Representative failures (first {len(examples)} of {len(failures)}):",
+        ]
+    )
+    if not examples:
+        lines.append("- none")
+        return "\n".join(lines)
+
+    for failure in examples:
         top_results = ", ".join(failure.get("top_results", [])) or "none"
-        first_hit_rank = failure.get("first_hit_rank")
-        rank_text = str(first_hit_rank) if first_hit_rank is not None else "missed"
-
+        flags = ", ".join(failure.get("failure_flags", [])) or "none"
         lines.extend(
             [
-                f"- {failure['id']}",
+                f"- {failure['id']} ({failure.get('category', UNCATEGORIZED_CATEGORY)})",
                 f"  question: {failure['question']}",
-                f"  expected: {expected}",
-                f"  top results: {top_results}",
-                f"  first hit rank: {rank_text}",
+                f"  expected documents: {_format_expectation(failure)}",
+                f"  top retrieved documents: {top_results}",
+                f"  first expected rank: {_format_first_expected_rank(failure)}",
+                f"  failure flags: {flags}",
             ]
         )
-        if failure.get("expected_terms"):
-            term_text = "yes" if failure.get("expected_terms_hit") else "no"
-            lines.append(f"  expected terms found: {term_text}")
+
+    return "\n".join(lines)
+
+
+def format_category_report(category_metrics: dict[str, dict[str, Any]]) -> str:
+    """Render category-level retrieval metrics for the command-line report."""
+    if not category_metrics:
+        return "By Category:\n  none"
+
+    lines = ["By Category:"]
+    for category, metrics in sorted(category_metrics.items()):
+        lines.extend(
+            [
+                f"{category}:",
+                f"  Questions: {int(metrics['total_questions'])}",
+                f"  Top-1 accuracy: {float(metrics['top_1_accuracy']):.2f}",
+                f"  Top-3 recall: {float(metrics['top_3_recall']):.2f}",
+                f"  Top-5 recall: {float(metrics['top_5_recall']):.2f}",
+                f"  MRR: {float(metrics['mrr']):.2f}",
+            ]
+        )
+        if "expected_terms_hit_rate" in metrics:
+            lines.append(
+                "  Expected-term hit rate: "
+                f"{float(metrics['expected_terms_hit_rate']):.2f}"
+            )
 
     return "\n".join(lines)
 
@@ -415,12 +751,22 @@ def evaluate_retrieval(
         raise ValueError("No chunks found. Run: python3 main.py ingest notes/")
 
     available_chunk_ids = {int(chunk["id"]) for chunk in chunks}
-    for index, question in enumerate(questions, start=1):
+    source_paths_by_chunk_id = {
+        int(chunk["id"]): str(chunk.get("source_path", ""))
+        for chunk in chunks
+        if chunk.get("source_path")
+    }
+    for question in questions:
         unknown_chunk_ids = set(question.get("expected_chunk_ids", [])) - available_chunk_ids
         if unknown_chunk_ids:
             unknown_ids = ", ".join(str(chunk_id) for chunk_id in sorted(unknown_chunk_ids))
-            raise ValueError(
-                f"Evaluation item {index} refers to unknown chunk IDs: {unknown_ids}."
+            question["expected_chunk_ids"] = [
+                chunk_id
+                for chunk_id in question.get("expected_chunk_ids", [])
+                if chunk_id in available_chunk_ids
+            ]
+            question.setdefault("expectation_errors", []).append(
+                f"unknown relevant_chunk_ids: {unknown_ids}"
             )
 
     if set(selected_methods) & EMBEDDING_REQUIRED_METHODS:
@@ -454,9 +800,9 @@ def evaluate_retrieval(
             questions,
             ranked_results_by_question_id,
             top_k=top_k,
+            retrieval_method=method,
+            source_paths_by_chunk_id=source_paths_by_chunk_id,
         )
-        if not verbose:
-            method_metrics.pop("per_question", None)
         report[method] = method_metrics
 
     return report
