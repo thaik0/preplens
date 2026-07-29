@@ -4,6 +4,16 @@
 
 PrepLens is a small, source-grounded study companion for interview-preparation notes. It searches the notes you actually study from, answers with the relevant sources in view, and keeps a history of what was useful.
 
+## Tech Stack
+
+- **Python 3.12 + FastAPI:** backend API, ingestion, retrieval, evaluation, and CLI workflows
+- **React 19 + Vite:** local study-assistant frontend
+- **SQLAlchemy Core + SQLite / PostgreSQL:** persistence for notes, chunks, embeddings, history, and feedback
+- **OpenAI API:** embeddings, semantic retrieval, and source-grounded answer generation
+- **Docker + Docker Compose:** local API and PostgreSQL environment
+- **pytest:** deterministic retrieval, service, database, API, and generation testing
+- **Standard library:** `argparse`, `json`, `pathlib`, and text-processing utiliti
+
 ## Why I Made This
 
 It started from one of my largest grievances, a problem you are likely familiar with: a generic AI answer may sound convincing without being grounded in the material you trust, but its actually hallucinating. PrepLens keeps the retrieval step visible through citations, so an answer can point back to the notes that informed it.
